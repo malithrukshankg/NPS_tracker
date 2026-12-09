@@ -1,46 +1,61 @@
 # Assumptions and questions
 
-Appended as decisions are made. Format: the assumption, the reason, and the
-question I would have asked in the real job.
+Where something was unclear, I made a sensible assumption, wrote it down and
+carried on. Each entry gives the assumption, why I made it, and the question I
+would have asked in the real job.
 
-## Made
+Entries are numbered in the order they were logged. The code refers to them by
+number (for example `assumptions #12`), so the numbers stay fixed even though
+the entries below are grouped by topic.
+
+## Questions waiting on an answer
+
+The short list. Everything else below was decided and can be revisited.
+
+**For the account team (Sam)**
+
+| # | Question | Why it matters |
+|---|---|---|
+| 4, 19 | Should Kestrel be reported as one unbroken series through the rename to Kestrel Bank? Should the row now be called "Kestrel Bank"? | October is built on "yes, one series", marked provisional until confirmed. |
+| 10 | Until a corrected September goes out, should October's change figure carry a note that September was restated? | The client has 13.3 for September; the report now compares October with 21.1. |
+| 21 | Can we have the earlier monthly reports as sent to the client? | September's was wrong throughout; earlier ones probably were too, and can be checked the same way. |
+| 2 | Should the Satisfied % base be shown? | It can differ from the NPS base, and the template has no column for it. |
+| 16 | When a trend period can't be filled (the file starts in July 2025), blank with a note, or a shorter trend? | Affects report months before September 2026 only. |
+
+**For Fieldline (the data supplier)**
+
+| # | Question |
+|---|---|
+| 13 | Are the 40 repeated October interviews the re-sent 14–15 Oct upload, and not real re-interviews? |
+| 18 | Can you re-send the September delivery, so October's past months can be checked against it? |
+| 14, 15 | What weighting caps do you use, is 450 interviews a month a fixed target, and what month-to-month swing in bank counts is normal? |
+| 6 | Can a blank ever appear at Q2 or Q3, and what would it mean? |
+| 3 | Is the file name pattern (`...Oct26.sav`) stable from month to month? |
+
+**For RFI**
+
+| # | Question |
+|---|---|
+| 1 | Confirm that weighted percentages are a share of the summed weights of the people in the base. |
+| 8 | Should printed NPS always equal printed Promoters minus printed Detractors exactly? |
+| 7 | Will the set of reported brands ever change? If so, the template has to change too. |
+| 17 | If a small brand genuinely has an empty month, should its trend cell be blank or starred? |
+
+## How the figures are calculated
 
 1. **Weighted percentages use the summed weights of respondents in the base,
    not the printed base count.** `inputs/report_spec.md` defines Base as an
    unweighted count but states percentages are weighted; "as a share of the
-   base" is therefore read as a share of summed weights. Only reading where
-   Promoters + Passives + Detractors = 100, which the September workbook
+   base" is therefore read as a share of summed weights. It's the only reading
+   where Promoters + Passives + Detractors = 100, which the September workbook
    confirms.
    *Would ask:* confirm the denominator convention.
 
 2. **Satisfied % suppresses on its own base.** Each question has its own
    don't-knows, so the satisfaction base differs from the NPS base. The spec
    prints only the NPS base and does not say which base drives suppression.
-   No effect on October's output — checked every bank-month in the file.
+   No effect on October's output: checked every bank-month in the file.
    *Would ask:* should the Satisfied base be shown, and suppress independently?
-
-3. **Data file resolved by convention, not hardcoded filename.** Next month's
-   delivery will be `...Nov26.sav`.
-   *Would ask Fieldline:* is the filename convention stable?
-
-6. **The .sav is read with `user_missing=True`.** 99 ("don't know") is
-   declared user-missing in SPSS. pyreadstat's default turns it into NaN:
-   on the October file, a default read gives 0 values of 99 and 403 NaN at
-   `nps_rec`, and this read gives 403 values of 99 and 0 NaN. Keeping 99
-   means a don't-know stays separate from a genuinely blank answer, which is
-   a data error.
-   *Would ask Fieldline:* can a blank (system-missing) ever appear at Q2/Q3,
-   and what would it mean?
-
-7. **`bank_codes.yml` is checked when loaded, and a bad edit stops the run.**
-   It must list exactly five brands (the template has five brand rows,
-   A5:A9). No code can belong to two rows or to a row and `other_codes`,
-   since that would count the same people twice. Codes must be whole
-   numbers. The file is edited by hand to record the Kestrel decision, so
-   it is checked like any other input. An optional `provisional:` note on a
-   brand marks a mapping that is still waiting for sign-off.
-   *Would ask:* will the brand set ever change (a sixth competitor added, or
-   one dropped)? If so, the template layout has to change too.
 
 8. **Rounding: half away from zero, to 1 dp, only on the printed figure.**
    NPS and Change are calculated from unrounded percentages, so a printed
@@ -64,12 +79,42 @@ question I would have asked in the real job.
     *Would ask:* until September is reissued, should the client-facing change
     figure carry a note that the earlier figure was restated?
 
-11. **Output and defaults.** The workbook is named
-    `Corvale NPS Tracker - Oct 2026.xlsx`, matching the September file. With
-    no `--month`, the build uses the latest month in the file, so it can run
-    unattended. The template is filled in place, not rebuilt, so the layout
-    and footer can't drift from it. Row labels in A5:A10 are written from
-    `bank_codes.yml`, so a renamed row needs no code change.
+16. **Trend: suppression and short history.** Each Trend cell suppresses on
+    its pooled 3-month base, the people it is actually calculated from. A
+    period whose three months are not all in the file is left blank rather
+    than calculated from fewer months. The file starts in July 2025, so a full
+    13-period trend exists only for report months September and October 2026.
+    Earlier months still build, with blank leading cells.
+    *Would ask:* should a blank period carry a note, or would the client
+    rather see a shorter trend?
+
+## Reading the data
+
+3. **The data file is found by convention, not a hard-coded name.** The
+   newest `.sav` in `data/` is used, so next month's `...Nov26.sav` needs no
+   change.
+   *Would ask Fieldline:* is the file name pattern stable?
+
+6. **The .sav is read with `user_missing=True`.** 99 ("don't know") is
+   declared user-missing in SPSS. pyreadstat's default turns it into a blank:
+   on the October file, a default read gives 0 values of 99 and 403 blanks at
+   `nps_rec`, and this read gives 403 values of 99 and 0 blanks. Keeping 99
+   means a don't-know stays separate from a genuinely blank answer, which is
+   a data error.
+   *Would ask Fieldline:* can a blank ever appear at Q2/Q3, and what would it
+   mean?
+
+7. **`bank_codes.yml` is checked when loaded, and a bad edit stops the run.**
+   It must list exactly five brands (the template has five brand rows,
+   A5:A9). No code can belong to two rows or to a row and `other_codes`,
+   since that would count the same people twice. Codes must be whole
+   numbers. The file is edited by hand to record the Kestrel decision, so
+   it is checked like any other input. An optional `provisional:` note on a
+   brand marks a mapping that is still waiting for sign-off.
+   *Would ask:* will the brand set ever change (a sixth competitor added, or
+   one dropped)? If so, the template layout has to change too.
+
+## The checks
 
 12. **Check scope.** A problem inside the months the report reads (the
     report month and the 14 before it, which the 13 trend periods need) is a
@@ -86,16 +131,17 @@ question I would have asked in the real job.
 14. **Check thresholds are judgement, not given.** Each month's weights
     must add up to its interview count within 1%, and to within 2% of the
     median month. Single weights must sit between 0.2 and 5. They are named
-    constants at the top of the C07–C12 block in `src/checks.py`. On this
-    file the real weights run 0.28–2.88 and every month adds up to exactly
-    450.00 once duplicates are removed, so nothing fires. Run on the raw file,
-    the weight-total check flags October at 489.7, so it would have caught the
+    constants at the top of `src/checks/weights.py`. On this file the real
+    weights run 0.28–2.88 and every month adds up to exactly 450.00 once
+    duplicates are removed, so nothing fires. Run on the raw file, the
+    weight-total check flags October at 489.7, so it would have caught the
     duplicates on its own as well.
     A blank at Q2 or Q3 counts as a data error (C07, FAIL), not a don't know.
     *Would ask Fieldline:* what weighting caps do you use, and is 450
     interviews a month a fixed target?
 
-15. **Plausibility thresholds, also judgement.**
+15. **Plausibility thresholds, also judgement.** They live in
+    `src/checks/coverage.py`.
     - A month's interview count may be within 5% of the median month (C14).
     - A bank that had at least 30 respondents last month and none this month
       fails the build (C15). Falling by more than half gives a WARN. These use
@@ -103,19 +149,11 @@ question I would have asked in the real job.
       the question is whether the people are in the file at all.
     - Q2 "don't know" may move up to 10 points against the previous three
       months pooled, unweighted (C17). On this file it runs 4–8% a month.
+
     C15 catches Kestrel a second way, separate from C05, so one check
     breaking or being loosened wouldn't hide the problem.
     *Would ask Fieldline:* what month-to-month swing in bank counts is normal
     for this sample design?
-
-16. **Trend: suppression and short history.** Each Trend cell suppresses on
-    its pooled 3-month base, the people it is actually calculated from. A
-    period whose three months are not all in the file is left blank rather
-    than calculated from fewer months. The file starts in July 2025, so a full
-    13-period trend exists only for report months September and October 2026.
-    Earlier months still build, with blank leading cells.
-    *Would ask:* should a blank period carry a note, or would the client
-    rather see a shorter trend?
 
 17. **Partial trend periods fail the build (C16).** If a brand has
     respondents in some of a period's three months but none in another, the
@@ -145,6 +183,16 @@ question I would have asked in the real job.
     *Would ask Fieldline:* can we have the September delivery, so October's
     history can be checked rather than taken on trust?
 
+## Kestrel
+
+4. **Reporting Kestrel through the rebrand is the account team's call.**
+   Whether Kestrel is one continuous series through the name change is a
+   client-facing decision, not a technical one, so the code doesn't make it.
+   An unknown code fails the build until `config/bank_codes.yml` says what
+   it is.
+   *Would ask Sam:* one unbroken series, or a relabelled row from October?
+   And should the row heading become "Kestrel Bank"?
+
 19. **Kestrel recorded provisionally so October can be built.** Sam isn't
     available, so I recorded the decision I'd recommend: code 14 "Kestrel
     Bank" is joined to the Kestrel Mutual row as one continuous series. The
@@ -156,6 +204,15 @@ question I would have asked in the real job.
     `output/checks_202610_run1_before_kestrel_decision.txt`. C06 still warns
     that code 14 isn't in the data dictionary. That's correct, because the
     dictionary is RFI's file and I haven't edited it.
+
+## The build and the app
+
+11. **Output and defaults.** The workbook is named
+    `Corvale NPS Tracker - Oct 2026.xlsx`, matching the September file. With
+    no `--month`, the build uses the latest month in the file, so it can run
+    unattended. The template is filled in place, not rebuilt, so the layout
+    and footer can't drift from it. Row labels in A5:A10 are written from
+    `bank_codes.yml`, so a renamed row needs no code change.
 
 20. **The app is read-only and never serves stale results.** It calls
     the same `run_month` as the build, and never writes a workbook, log or
@@ -175,14 +232,7 @@ question I would have asked in the real job.
     The check log prints the same description above each result, so someone
     reading the log alone knows what each check is for.
 
-## Open — needs an account-team decision
-
-4. **Kestrel rebrand.** Reporting Kestrel as one continuous series through the
-   name change is client-facing, not technical.
-   *Would ask Sam:* one unbroken series, or a relabelled row from October?
-   And should the row heading become "Kestrel Bank"?
-
-## Could not resolve
+## Could not resolve from the pack
 
 5. **The October draft that prompted the email is not in the pack**, so it
    cannot be diffed cell by cell. *Partly resolved:* the old hand-build
@@ -203,8 +253,8 @@ question I would have asked in the real job.
 
 ## Did not get to
 
-A shorter version is in `docs/PROJECT.md`. Each item says what's missing, and what
-would close it.
+Each item says what's missing, and what would close it. A shorter version is
+in `docs/PROJECT.md`.
 
 - **Kestrel confirmation.** It's mapped provisionally (#19). Closes when Sam
   answers and someone deletes the `provisional:` line, or renames the row.

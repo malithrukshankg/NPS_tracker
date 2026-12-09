@@ -30,6 +30,10 @@ process, we found that 'don't know' answers had been counted the wrong way,
 which made the scores look lower than they were. We'll send corrected
 figures, and the new process checks for this every month."
 
+Where something wasn't clear, I made a sensible assumption and wrote it down,
+with the question I'd have asked. The ones that need your answer are at the
+top: [Assumptions and open questions](assumptions.md).
+
 Happy to talk it through before the call.
 
 Thanks,

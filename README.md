@@ -8,6 +8,12 @@ The October 2026 outputs are already in the repo:
 - [October 2026 workbook](output/Corvale%20NPS%20Tracker%20-%20Oct%202026.xlsx)
 - [Check output for October](output/checks_202610.txt)
 
+The written pieces:
+
+- [Reply to the account manager](writing/reply_to_sam.md)
+- [Technical note](writing/technical_note.md)
+- [Assumptions and open questions](writing/assumptions.md)
+
 ## Run it locally
 
 You need Python 3.10 or later. Run everything from the repo folder. The data

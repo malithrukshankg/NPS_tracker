@@ -65,13 +65,13 @@ October is base 44, NPS 7.8.
   app, which shows failures in place of the figures.
 - Each good build saves a fingerprint of every month, so the next delivery
   is warned if history changes (C19).
-- 122 tests, including September's spec figures and the app matching the
+- 123 tests, including September's spec figures and the app matching the
   workbook.
 
 ## 6. Assumptions
 
-All 21 are in `writing/assumptions.md`, each with the question I'd have
-asked. Key ones: rounding is half away from zero, on the printed figure
+All 22 are in `writing/assumptions.md`, each with the question I'd have
+asked, and the open questions are listed together at the top. Key ones: rounding is half away from zero, on the printed figure
 only. October's change is against September recalculated (21.1), not the
 published 13.3. Trend suppresses on the pooled base. Check thresholds are
 judgement calls.
