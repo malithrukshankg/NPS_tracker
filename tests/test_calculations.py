@@ -174,3 +174,63 @@ def test_header_shows_data_month(df, config):
     assert calc.compute_report(df, config, 202609).header_label() == (
         "Data month: September 2026"
     )
+
+
+# --- Trend (step 10) ---------------------------------------------------------
+
+SEP_FILE = ROOT / "inputs" / "Corvale NPS Tracker - Sep 2026 (sent to client).xlsx"
+
+
+def test_corvale_trend_to_sep26_matches_spec(df, config):
+    report = calc.compute_report(df, config, 202609)
+    # The shipped report printed 16.9 (don't-know counted as detractor).
+    assert report.trend_frame().loc["Corvale Bank", "3m to Sep-26"] == 24.2
+
+
+def test_trend_headers(df, config):
+    report = calc.compute_report(df, config, 202609)
+    cols = report.trend_columns()
+    assert (cols[0], cols[-1], len(cols)) == ("3m to Sep-25", "3m to Sep-26", 13)
+    assert report.trend_header_label() == "Periods ending: September 2026"
+
+
+def test_trend_layout_matches_sent_workbook(df, config):
+    if not SEP_FILE.exists():
+        pytest.skip("inputs/ is gitignored")
+    import openpyxl
+    ws = openpyxl.load_workbook(SEP_FILE)["Trend"]
+    frame_ = calc.compute_report(df, config, 202609).trend_frame()
+    assert list(frame_.columns) == [c.value for c in ws["B4:N4"][0]]
+    assert list(frame_.index) == [r[0].value for r in ws["A5:A10"]]
+
+
+def test_trend_pools_respondents_not_monthly_scores(config):
+    # Month 1: 10 people, all promoters (NPS 100). Months 2-3: 30 people each,
+    # half promoters, half detractors (NPS 0). Mean of monthly NPS = 33.3;
+    # pooled over 70 people = (40 - 30) / 70 = 14.3.
+    rows = (
+        [frame([(1, 10, 4, 1.0)] * 10, month=202608)]
+        + [frame([(1, 10, 4, 1.0)] * 15 + [(1, 0, 4, 1.0)] * 15, month=m)
+           for m in (202609, 202610)]
+    )
+    trend = calc.compute_trend(pd.concat(rows), config, 202610)
+    last = trend["Corvale Bank"][-1]
+    assert last.result.base == 70
+    assert last.display() == 14.3
+
+
+def test_trend_blank_when_period_not_in_file(df, config):
+    # File starts Jul-25, so the Aug-25 period (Jun-Aug) can't be complete.
+    trend = calc.compute_report(df, config, 202608).trend_frame()
+    assert trend.loc["Corvale Bank", "3m to Aug-25"] is None
+    assert trend.loc["Corvale Bank", "3m to Sep-25"] is not None
+
+
+def test_trend_suppresses_on_pooled_base(config):
+    rows = [frame([(1, 10, 4, 1.0)] * 10, month=m) for m in (202608, 202609, 202610)]
+    last = calc.compute_trend(pd.concat(rows), config, 202610)["Corvale Bank"][-1]
+    assert last.result.base == 30 and last.display() == 100.0
+    rows = [frame([(1, 10, 4, 1.0)] * n, month=m)
+            for m, n in ((202608, 10), (202609, 10), (202610, 9))]
+    last = calc.compute_trend(pd.concat(rows), config, 202610)["Corvale Bank"][-1]
+    assert last.display() == "*"

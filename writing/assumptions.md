@@ -108,6 +108,15 @@ question I would have asked in the real job.
     *Would ask Fieldline:* what month-to-month swing in bank counts is normal
     for this sample design?
 
+16. **Trend: suppression and short history.** Each Trend cell suppresses on
+    its pooled 3-month base, the people it is actually calculated from. A
+    period whose three months are not all in the file is left blank rather
+    than calculated from fewer months. The file starts in July 2025, so a full
+    13-period trend exists only for report months September and October 2026.
+    Earlier months still build, with blank leading cells.
+    *Would ask:* should a blank period carry a note, or would the client
+    rather see a shorter trend?
+
 ## Open — needs an account-team decision
 
 4. **Kestrel rebrand.** Reporting Kestrel as one continuous series through the

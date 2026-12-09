@@ -17,7 +17,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 import pandas as pd
 
-from data import BankConfig, Month, month_long, shift_month
+from data import BankConfig, Month, month_long, month_short, shift_month
 
 SUPPRESS_BELOW = 30
 SUPPRESSED = "*"
@@ -161,6 +161,56 @@ def compute_summary(
     )
 
 
+# --- Trend: three-month rolling NPS ------------------------------------------
+
+TREND_PERIODS = 13
+TREND_SPAN = 3  # months pooled per period
+
+
+@dataclass(frozen=True)
+class TrendCell:
+    end_month: Month
+    months_present: tuple[Month, ...]  # which of the 3 pooled months are in the file
+    result: NpsResult | None  # None when the period isn't fully in the file
+
+    def display(self) -> float | str | None:
+        """Blank if the period isn't covered (assumptions #16), '*' under the
+        base, else the NPS. Suppression uses the pooled 3-month base."""
+        if self.result is None:
+            return None
+        return show(self.result.nps, self.result.base)
+
+
+def period_months(end: Month) -> list[Month]:
+    """The months pooled for the period ending `end`, oldest first."""
+    return [shift_month(end, -k) for k in range(TREND_SPAN - 1, -1, -1)]
+
+
+def trend_periods(month: Month, n: int = TREND_PERIODS) -> list[Month]:
+    """End months of the n periods, oldest first; the last is `month`."""
+    return [shift_month(month, -k) for k in range(n - 1, -1, -1)]
+
+
+def compute_trend(
+    df: pd.DataFrame, config: BankConfig, month: Month
+) -> dict[str, tuple[TrendCell, ...]]:
+    """Pooled 3-month NPS per row, for the 13 periods ending in `month`.
+
+    Pools respondents, never averages monthly NPS: the three months'
+    respondents are put together and NPS is calculated once over all of them.
+    """
+    in_file = set(df["wave_month"].dropna().astype(int))
+    trend: dict[str, list[TrendCell]] = {}
+    for end in trend_periods(month):
+        months = period_months(end)
+        present = tuple(m for m in months if m in in_file)
+        pooled = df[df["wave_month"].isin(months)]
+        for label, mask in row_masks(pooled, config).items():
+            result = nps(pooled[mask]) if len(present) == TREND_SPAN else None
+            trend.setdefault(label, []).append(TrendCell(end, present, result))
+    return {label: tuple(cells) for label, cells in trend.items()}
+
+
 @dataclass(frozen=True)
 class Report:
     """Everything the workbook and the app show, already rounded and starred.
@@ -170,6 +220,7 @@ class Report:
     """
     data_month: Month
     summary: tuple[SummaryRow, ...]
+    trend: dict[str, tuple[TrendCell, ...]]
 
     def header_label(self) -> str:
         """Summary A2. The data month, never the build date."""
@@ -188,7 +239,28 @@ class Report:
             dtype=object,
         )
 
+    def trend_header_label(self) -> str:
+        """Trend A2."""
+        return f"Periods ending: {month_long(self.data_month)}"
+
+    def trend_columns(self) -> list[str]:
+        """Trend B4:N4, oldest first: '3m to Oct-25' ... '3m to Oct-26'."""
+        return [f"3m to {month_short(end)}" for end in trend_periods(self.data_month)]
+
+    def trend_frame(self) -> pd.DataFrame:
+        """Trend B5:N10: index = row labels (A5:A10), columns = B4:N4."""
+        return pd.DataFrame(
+            [[cell.display() for cell in cells] for cells in self.trend.values()],
+            index=pd.Index(list(self.trend), name="Brand"),
+            columns=self.trend_columns(),
+            dtype=object,
+        )
+
 
 def compute_report(df: pd.DataFrame, config: BankConfig, month: Month) -> Report:
-    """The whole report for `month`. Trend is added in a later step."""
-    return Report(data_month=month, summary=compute_summary(df, config, month))
+    """The whole report for `month`: Summary and Trend from the same data."""
+    return Report(
+        data_month=month,
+        summary=compute_summary(df, config, month),
+        trend=compute_trend(df, config, month),
+    )
