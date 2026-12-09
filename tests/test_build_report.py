@@ -1,0 +1,28 @@
+from pathlib import Path
+
+import openpyxl
+import pytest
+
+import build_report
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def test_output_name():
+    assert build_report.output_name(202609) == "Corvale NPS Tracker - Sep 2026.xlsx"
+
+
+def test_september_workbook_end_to_end(tmp_path):
+    if not list((ROOT / "data").glob("*.sav")) or not build_report.DEFAULT_TEMPLATE.exists():
+        pytest.skip("data/ or inputs/ not present (gitignored)")
+    assert build_report.main(["--month", "2026-09", "--out", str(tmp_path)]) == 0
+    ws = openpyxl.load_workbook(tmp_path / "Corvale NPS Tracker - Sep 2026.xlsx")["Summary"]
+    assert ws["A2"].value == "Data month: September 2026"
+    assert [c.value for c in ws["A5:H5"][0]] == [
+        "Corvale Bank", 111, 45.9, 29.4, 24.7, 21.1, -3.8, 69.7,
+    ]
+    assert ws["A13"].value.startswith("Weighted.")  # template footer kept
+
+
+def test_missing_input_exits_2(tmp_path):
+    assert build_report.main(["--config", str(tmp_path / "nope.yml")]) == 2

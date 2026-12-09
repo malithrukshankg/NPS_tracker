@@ -64,6 +64,13 @@ question I would have asked in the real job.
     *Would ask:* until September is reissued, should the client-facing change
     figure carry a note that the earlier figure was restated?
 
+11. **Output and defaults.** The workbook is named
+    `Corvale NPS Tracker - Oct 2026.xlsx`, matching the September file. With
+    no `--month`, the build uses the latest month in the file, so it can run
+    unattended. The template is filled in place, not rebuilt, so the layout
+    and footer can't drift from it. Row labels in A5:A10 are written from
+    `bank_codes.yml`, so a renamed row needs no code change.
+
 ## Open — needs an account-team decision
 
 4. **Kestrel rebrand.** Reporting Kestrel as one continuous series through the
