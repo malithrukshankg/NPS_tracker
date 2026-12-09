@@ -29,11 +29,15 @@ DEFAULT_TEMPLATE = ROOT / "inputs" / "Corvale NPS Tracker - TEMPLATE.xlsx"
 DEFAULT_OUT = ROOT / "output"
 
 # Template cells (recorded from the template; see docs/PLAN.md section 1).
+# Both sheets share one shape: A2 header line, column headings in row 4,
+# row labels in A5:A10, figures from B5 (Summary B5:H10, Trend B5:N10).
 SUMMARY_SHEET = "Summary"
-SUMMARY_HEADER = "A2"
-SUMMARY_FIRST_ROW = 5  # rows 5-10: five brands then Total market
-SUMMARY_LABEL_COL = 1  # A
-SUMMARY_FIRST_FIGURE_COL = 2  # B..H
+TREND_SHEET = "Trend"
+HEADER_CELL = "A2"
+HEADINGS_ROW = 4
+FIRST_ROW = 5  # rows 5-10: five brands then Total market
+LABEL_COL = 1  # A
+FIRST_FIGURE_COL = 2  # B
 
 
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
@@ -54,17 +58,33 @@ def output_name(month: Month) -> str:
     return f"Corvale NPS Tracker - {data.month_long(month)[:3]} {month // 100}.xlsx"
 
 
+def _fill_sheet(ws, header: str, frame) -> None:
+    """Place a frame's headings, labels and printed values into a sheet.
+
+    Refuses a frame that doesn't fit the template's columns, rather than
+    leaving stale placeholders or spilling past the layout.
+    """
+    template_cols = sum(
+        1 for c in ws[HEADINGS_ROW][FIRST_FIGURE_COL - 1:] if c.value is not None
+    )
+    if template_cols != len(frame.columns):
+        raise ValueError(f"Sheet '{ws.title}' has {template_cols} figure columns in the "
+                         f"template but the report has {len(frame.columns)}.")
+    ws[HEADER_CELL] = header
+    for j, heading in enumerate(frame.columns):
+        ws.cell(row=HEADINGS_ROW, column=FIRST_FIGURE_COL + j, value=heading)
+    for i, (label, values) in enumerate(frame.iterrows()):
+        row = FIRST_ROW + i
+        ws.cell(row=row, column=LABEL_COL, value=label)
+        for j, value in enumerate(values):
+            ws.cell(row=row, column=FIRST_FIGURE_COL + j, value=value)
+
+
 def write_workbook(report: calculations.Report, template: Path, out_path: Path) -> Path:
     """Fill a copy of the template with the report's printed values."""
     wb = openpyxl.load_workbook(template)
-    ws = wb[SUMMARY_SHEET]
-    ws[SUMMARY_HEADER] = report.header_label()
-    frame = report.summary_frame()
-    for i, (label, values) in enumerate(frame.iterrows()):
-        row = SUMMARY_FIRST_ROW + i
-        ws.cell(row=row, column=SUMMARY_LABEL_COL, value=label)
-        for j, value in enumerate(values):
-            ws.cell(row=row, column=SUMMARY_FIRST_FIGURE_COL + j, value=value)
+    _fill_sheet(wb[SUMMARY_SHEET], report.header_label(), report.summary_frame())
+    _fill_sheet(wb[TREND_SHEET], report.trend_header_label(), report.trend_frame())
     out_path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(out_path)
     return out_path

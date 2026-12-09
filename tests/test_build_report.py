@@ -26,3 +26,15 @@ def test_september_workbook_end_to_end(tmp_path):
 
 def test_missing_input_exits_2(tmp_path):
     assert build_report.main(["--config", str(tmp_path / "nope.yml")]) == 2
+
+
+def test_september_trend_sheet(tmp_path):
+    if not list((ROOT / "data").glob("*.sav")) or not build_report.DEFAULT_TEMPLATE.exists():
+        pytest.skip("data/ or inputs/ not present (gitignored)")
+    assert build_report.main(["--month", "2026-09", "--out", str(tmp_path)]) == 0
+    ws = openpyxl.load_workbook(tmp_path / "Corvale NPS Tracker - Sep 2026.xlsx")["Trend"]
+    assert ws["A2"].value == "Periods ending: September 2026"
+    assert (ws["B4"].value, ws["N4"].value) == ("3m to Sep-25", "3m to Sep-26")
+    assert ws["N5"].value == 24.2  # Corvale, spec-correct
+    assert ws["A13"].value.startswith("Weighted NPS")  # template footer kept
+    assert all(c.value != "<3m to>" for c in ws[4])  # no placeholder left
