@@ -123,7 +123,9 @@ you did not get to than a polished result that took an afternoon."*
 ## Layout
 
 ```
-src/        data.py  calculations.py  checks.py  build_report.py  app.py
+src/        data.py  calculations.py  pipeline.py  build_report.py  app.py
+src/checks/ one module per kind of check; __init__.py re-exports the API
+            (base, structure, duplicates, codes, weights, coverage, runner)
 config/     bank_codes.yml
 data/       supplied .sav            (gitignored)
 inputs/     brief, spec, dictionary, template, Sep workbook, emails (gitignored)
