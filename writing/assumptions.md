@@ -175,8 +175,13 @@ question I would have asked in the real job.
 ## Could not resolve
 
 5. **The October draft that prompted the email is not in the pack**, so it
-   cannot be diffed. Only the correct October figures can be stated, not where
-   the manual draft went wrong.
+   cannot be diffed cell by cell. *Partly resolved:* the old hand-build
+   method, with don't-know counted as a detractor and run on the raw file
+   with the 40 duplicates still in, gives Corvale October exactly 4.8, the
+   figure in Sam's email. The same method gives September 13.3, the
+   published figure. So the draft is explained by both defects together.
+   Only Corvale's figure is quoted in the email, so the other rows can't be
+   confirmed.
 
 21. **How far back the don't-know error goes.** Only the September workbook
     is in the pack. Its Trend sheet is wrong in all 78 cells, going back to
