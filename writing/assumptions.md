@@ -60,42 +60,22 @@ decided and can be revisited.
 ## Kestrel
 
 4. **Reporting Kestrel through the rebrand is the account team's call.**
-   Whether Kestrel is one continuous series through the name change is a
-   client-facing decision, not a technical one, so the code doesn't make it.
-   An unknown code fails the build until `config/bank_codes.yml` says what
-   it is.
-   *Would ask Sam:* one unbroken series, or a relabelled row from October?
-   And should the row heading become "Kestrel Bank"?
+   Kestrel Mutual began trading as Kestrel Bank on 1 October, and the supplier
+   gave it a new code. Treating that as the same brand continuing, rather than
+   a new one starting, changes what the client sees in every past month, so it
+   is a client-facing decision and the code does not make it. A code the
+   configuration does not recognise stops the build until someone says what it
+   is.
+   *Would ask Sam:* one unbroken series, or a new row from October? And should
+   the row still be headed "Kestrel Mutual"?
 
-19. **Kestrel recorded provisionally so October can be built.** Sam isn't
-    available, so I recorded the decision I'd recommend: code 14 "Kestrel
-    Bank" is joined to the Kestrel Mutual row as one continuous series. The
-    basis is Fieldline's note that Kestrel Mutual began trading as Kestrel
-    Bank on 1 October. It sits in `config/bank_codes.yml` with a
-    `provisional:` note, and C20 warns on every run until someone deletes
-    that line. The row keeps the spec's label "Kestrel Mutual". The failing
-    run before the decision is kept as evidence:
-    `output/checks_202610_run1_before_kestrel_decision.txt`. C06 still warns
-    that code 14 isn't in the data dictionary. That's correct, because the
-    dictionary is RFI's file and I haven't edited it.
-
-## Did not get to
-
-Each item says what's missing, and what would close it. A shorter version is
-in `docs/PROJECT.md`.
-
-- **Kestrel confirmation.** It's mapped provisionally (#19). Closes when Sam
-  answers and someone deletes the `provisional:` line, or renames the row.
-- **A history baseline before October.** There's no September `.sav`, so C19
-  can only say "nothing to compare with" (#18). Closes when Fieldline
-  re-sends September and it's run first.
-- **Diffs of earlier sent reports.** Only September's is in the pack (#21).
-  `src/diff_workbook.py` is ready for the others.
-- **Showing the Satisfied % base.** It suppresses on its own base (#2), but
-  the template has no column for it.
-- **Updating the data dictionary for code 14.** It's RFI's file, so C06
-  keeps warning until its owner adds the code.
-- **Validating check thresholds with Fieldline** (#14, #15).
-- **Excel number formats.** Values are right, but 24.0 displays as 24.
-- **CI, a real scheduler and email alerting.** Only the README's plan exists.
-- **A Trend view in the app.** The brief asks for Summary only.
+19. **Kestrel recorded provisionally so October can be built.** Sam was not
+    available, so I recorded the answer I would recommend — the two codes are
+    the same brand, reported as one continuous series — on the basis of the
+    supplier's note about the name change. It is marked as provisional, so
+    every run warns that it is still waiting for sign-off, and the warning
+    only stops once someone confirms it. The row keeps the name the spec
+    gives it. The failing run from before the decision is kept as evidence of
+    what the checks caught. A second warning, that the new code is missing
+    from the data dictionary, is left standing: the dictionary is RFI's
+    document and not mine to edit.
