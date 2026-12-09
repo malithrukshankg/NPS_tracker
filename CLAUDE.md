@@ -130,11 +130,13 @@ src/checks/ one module per kind of check; __init__.py re-exports the API
              report, history, runner)
 config/     bank_codes.yml   (Kestrel code 14 mapped, provisional)
 docs/       PLAN.md          (implementation plan, with what changed)
+            USAGE.md  TESTING_YOUR_OWN_FILE.md  TROUBLESHOOTING.md
+            PROJECT.md       (deliverables, layout, did not get to)
 .streamlit/ config.toml      (usage statistics off)
 data/       supplied .sav            (RFI's file, committed)
 inputs/     brief, spec, dictionary, template, Sep workbook, emails (RFI's files, committed)
 output/     generated workbook + check logs, history/, sep_rebuild/, sep_2026_diff.txt
 writing/    reply_to_sam.md  technical_note.md  assumptions.md
 tests/      support.py holds PRE_DECISION_CONFIG (the config before Kestrel)
-README.md   setup, commands, unattended run, AI tools, did not get to
+README.md   short: set up, build, run the app, unattended run, AI tools, links to docs/
 ```

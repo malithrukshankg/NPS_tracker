@@ -203,7 +203,7 @@ question I would have asked in the real job.
 
 ## Did not get to
 
-The same list is in the README. Each item says what's missing, and what
+A shorter version is in `docs/PROJECT.md`. Each item says what's missing, and what
 would close it.
 
 - **Kestrel confirmation.** It's mapped provisionally (#19). Closes when Sam
