@@ -43,8 +43,21 @@ def test_september_trend_sheet(tmp_path):
 def test_snapshot_written_only_after_good_build(tmp_path):
     if not list((ROOT / "data").glob("*.sav")) or not build_report.DEFAULT_TEMPLATE.exists():
         pytest.skip("data/ or inputs/ not present (gitignored)")
-    assert build_report.main(["--month", "2026-10", "--out", str(tmp_path)]) == 1
+    from support import PRE_DECISION_CONFIG, write_config
+    pre = write_config(PRE_DECISION_CONFIG, tmp_path / "bank_codes.yml")
+    assert build_report.main(["--month", "2026-10", "--out", str(tmp_path),
+                              "--config", str(pre)]) == 1
     assert not (tmp_path / "history").exists()
     # Rebuilding an older month doesn't sign off the October delivery.
     assert build_report.main(["--month", "2026-09", "--out", str(tmp_path)]) == 0
     assert not (tmp_path / "history").exists()
+
+
+def test_october_builds_with_decision_and_saves_history(tmp_path):
+    if not list((ROOT / "data").glob("*.sav")) or not build_report.DEFAULT_TEMPLATE.exists():
+        pytest.skip("data/ or inputs/ not present (gitignored)")
+    assert build_report.main(["--month", "2026-10", "--out", str(tmp_path)]) == 0
+    ws = openpyxl.load_workbook(tmp_path / "Corvale NPS Tracker - Oct 2026.xlsx")["Summary"]
+    kestrel = [c.value for c in ws["A8:H8"][0]]
+    assert kestrel[0] == "Kestrel Mutual" and "*" not in kestrel
+    assert (tmp_path / "history" / "202610.json").exists()

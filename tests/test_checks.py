@@ -8,9 +8,13 @@ import checks
 import data
 import pipeline
 from checks import Severity
+from support import (LIVE_CONFIG_PATH, PRE_DECISION_CONFIG, have_supplied_files,
+                     write_config)
 
 ROOT = Path(__file__).resolve().parent.parent
-CONFIG = data.load_bank_config(ROOT / "config" / "bank_codes.yml")
+# Most tests are about catching the Kestrel change, so they use the config
+# as it stood before the decision (code 14 unknown).
+CONFIG = PRE_DECISION_CONFIG
 DICT = data.Dictionary(
     variable_labels={v: v for v in
                      ["resp_id", "wave_month", "int_date", "main_bank", "nps_rec", "weight"]},
@@ -105,10 +109,22 @@ def test_format_log_says_build_stopped():
 # --- real October data ---
 
 @pytest.fixture(scope="module")
-def october():
-    if not list((ROOT / "data").glob("*.sav")) or not pipeline.DEFAULT_DICTIONARY.exists():
+def october(tmp_path_factory):
+    """October as it first arrived: before the Kestrel decision (run 1)."""
+    if not have_supplied_files():
         pytest.skip("data/ or inputs/ not present (gitignored)")
-    return pipeline.run_month(202610)
+    tmp = tmp_path_factory.mktemp("pre")
+    return pipeline.run_month(202610, config_path=write_config(CONFIG, tmp / "bank_codes.yml"),
+                              history_dir=tmp / "history")
+
+
+@pytest.fixture(scope="module")
+def october_resolved(tmp_path_factory):
+    """October with the live config: Kestrel decision recorded (run 2)."""
+    if not have_supplied_files():
+        pytest.skip("data/ or inputs/ not present (gitignored)")
+    return pipeline.run_month(202610, config_path=LIVE_CONFIG_PATH,
+                              history_dir=tmp_path_factory.mktemp("post") / "history")
 
 
 def test_october_duplicates_fixed(october):
@@ -472,3 +488,13 @@ def test_arithmetic_allows_rounding_gap_of_exactly_tolerance(september):
     # Real case from October: P 43.4, D 27.8, printed NPS 15.7 (from unrounded).
     assert checks.report._off(15.7, 43.4 - 27.8, checks.report.NPS_TOLERANCE) is False
     assert checks.report._off(15.8, 43.4 - 27.8, checks.report.NPS_TOLERANCE) is True
+
+
+def test_october_builds_after_kestrel_decision(october_resolved):
+    assert not october_resolved.failed and october_resolved.report is not None
+    by_id = {r.check_id: r.severity for r in october_resolved.checks}
+    assert by_id["C03"] is Severity.FIXED
+    assert by_id["C20"] is Severity.WARN  # provisional until confirmed
+    assert by_id["C19"] is Severity.WARN  # no earlier delivery on record
+    for cid in ("C05", "C15", "C16", "C18"):
+        assert by_id[cid] is Severity.PASS, cid

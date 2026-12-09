@@ -1,0 +1,3 @@
+[browser]
+# Internal tool: send no usage statistics.
+gatherUsageStats = false

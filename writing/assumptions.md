@@ -145,6 +145,26 @@ question I would have asked in the real job.
     *Would ask Fieldline:* can we have the September delivery, so October's
     history can be checked rather than taken on trust?
 
+19. **Kestrel recorded provisionally so October can be built.** Sam isn't
+    available, so I recorded the decision I'd recommend: code 14 "Kestrel
+    Bank" is joined to the Kestrel Mutual row as one continuous series. The
+    basis is Fieldline's note that Kestrel Mutual began trading as Kestrel
+    Bank on 1 October. It sits in `config/bank_codes.yml` with a
+    `provisional:` note, and C20 warns on every run until someone deletes
+    that line. The row keeps the spec's label "Kestrel Mutual". The failing
+    run before the decision is kept as evidence:
+    `output/checks_202610_run1_before_kestrel_decision.txt`. C06 still warns
+    that code 14 isn't in the data dictionary. That's correct, because the
+    dictionary is RFI's file and I haven't edited it.
+
+20. **The app is read-only and never serves stale results.** It calls
+    the same `run_month` as the build, and never writes a workbook, log or
+    history snapshot. Results are cached, but the cache key includes the
+    modified time of the `.sav`, `bank_codes.yml` and the dictionary, so
+    recording the Kestrel decision shows up straight away. Streamlit's usage
+    statistics are turned off in `.streamlit/config.toml`, because an
+    internal tool on a client server shouldn't send telemetry anywhere.
+
 ## Open — needs an account-team decision
 
 4. **Kestrel rebrand.** Reporting Kestrel as one continuous series through the

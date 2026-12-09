@@ -5,6 +5,7 @@ import pytest
 
 import calculations as calc
 import data
+from support import PRE_DECISION_CONFIG
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -103,7 +104,8 @@ def test_round_half_away_from_zero(x, expected):
     assert calc.round1(x) == expected
 
 
-def test_total_market_includes_unmapped_codes(config):
+def test_total_market_includes_unmapped_codes():
+    config = PRE_DECISION_CONFIG  # code 14 not yet in any row
     df = frame([(1, 10, 4, 1.0), (14, 0, 4, 1.0), (97, 8, 4, 1.0)])
     masks = calc.row_masks(df, config)
     assert masks[calc.TOTAL_LABEL].sum() == 3
@@ -163,11 +165,18 @@ def test_summary_frame_holds_printed_values(df, config):
     assert corvale["NPS"] == 21.1
 
 
-def test_suppressed_cells_stay_as_star(df, config):
-    # October Kestrel has base 0 until the code-14 decision is recorded.
-    row = calc.compute_report(df, config, 202610).summary_frame().loc["Kestrel Mutual"]
+def test_suppressed_cells_stay_as_star(df):
+    # Before the code-14 decision, October Kestrel has base 0.
+    frame_ = calc.compute_report(df, PRE_DECISION_CONFIG, 202610).summary_frame()
+    row = frame_.loc["Kestrel Mutual"]
     assert row["Base (n)"] == 0
     assert (row.drop("Base (n)") == "*").all()
+
+
+def test_kestrel_reported_after_decision(df, config):
+    # Live config joins code 14: the Kestrel row has a real base again.
+    row = calc.compute_report(df.drop_duplicates(), config, 202610).summary_frame()
+    assert row.loc["Kestrel Mutual", "Base (n)"] >= 30
 
 
 def test_header_shows_data_month(df, config):

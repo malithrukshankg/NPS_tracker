@@ -66,8 +66,18 @@ def test_bank_config_loads_five_brands_in_report_order():
         "Corvale Bank", "Northgate Bank", "Harbourline",
         "Kestrel Mutual", "Copperfield Bank",
     ]
-    assert config.known_codes() == {1, 2, 3, 4, 5, 97}
-    assert all(b.provisional is None for b in config.brands)
+    # Kestrel decision recorded (step 14): code 14 joined to Kestrel Mutual,
+    # provisional until the account team confirms.
+    assert config.known_codes() == {1, 2, 3, 4, 5, 14, 97}
+    kestrel = config.brands[3]
+    assert kestrel.codes == (4, 14) and "Kestrel Bank" in kestrel.provisional
+    assert all(b.provisional is None for b in config.brands if b is not kestrel)
+
+
+def test_pre_decision_config_is_what_october_arrived_with():
+    from support import PRE_DECISION_CONFIG
+    assert PRE_DECISION_CONFIG.known_codes() == {1, 2, 3, 4, 5, 97}
+    assert all(b.provisional is None for b in PRE_DECISION_CONFIG.brands)
 
 
 def _write_config(tmp_path, text):
