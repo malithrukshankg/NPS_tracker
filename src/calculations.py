@@ -17,7 +17,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 import pandas as pd
 
-from data import BankConfig, Month, shift_month
+from data import BankConfig, Month, month_long, shift_month
 
 SUPPRESS_BELOW = 30
 SUPPRESSED = "*"
@@ -159,3 +159,36 @@ def compute_summary(
         )
         for label, mask in this_masks.items()
     )
+
+
+@dataclass(frozen=True)
+class Report:
+    """Everything the workbook and the app show, already rounded and starred.
+
+    This is the one boundary between calculation and output: consumers read
+    these values and place them, nothing more.
+    """
+    data_month: Month
+    summary: tuple[SummaryRow, ...]
+
+    def header_label(self) -> str:
+        """Summary A2. The data month, never the build date."""
+        return f"Data month: {month_long(self.data_month)}"
+
+    def summary_frame(self) -> pd.DataFrame:
+        """Summary B5:H10: index = row labels (A5:A10), columns = B4:H4.
+
+        dtype object keeps each cell as printed: an int base stays an int
+        and '*' sits beside numbers without coercing the column.
+        """
+        return pd.DataFrame(
+            [list(r.display().values()) for r in self.summary],
+            index=pd.Index([r.label for r in self.summary], name="Brand"),
+            columns=list(SUMMARY_COLUMNS),
+            dtype=object,
+        )
+
+
+def compute_report(df: pd.DataFrame, config: BankConfig, month: Month) -> Report:
+    """The whole report for `month`. Trend is added in a later step."""
+    return Report(data_month=month, summary=compute_summary(df, config, month))

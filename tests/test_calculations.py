@@ -133,3 +133,44 @@ def test_compute_summary_change_against_previous_month(config):
     assert corvale["NPS"] == 50.0
     assert corvale["Change vs previous month"] == 50.0
     assert rows[1].display()["Change vs previous month"] == "*"  # Northgate: empty
+
+
+# --- Report and Summary frame (step 4) -------------------------------------
+
+TEMPLATE = ROOT / "inputs" / "Corvale NPS Tracker - TEMPLATE.xlsx"
+
+
+@pytest.fixture(scope="module")
+def template_summary():
+    if not TEMPLATE.exists():
+        pytest.skip("inputs/ is gitignored")
+    import openpyxl
+    return openpyxl.load_workbook(TEMPLATE)["Summary"]
+
+
+def test_summary_frame_matches_template_layout(df, config, template_summary):
+    frame_ = calc.compute_report(df, config, 202609).summary_frame()
+    headers = [c.value for c in template_summary["B4:H4"][0]]
+    labels = [row[0].value for row in template_summary["A5:A10"]]
+    assert list(frame_.columns) == headers
+    assert list(frame_.index) == labels
+
+
+def test_summary_frame_holds_printed_values(df, config):
+    report = calc.compute_report(df, config, 202609)
+    corvale = report.summary_frame().loc["Corvale Bank"]
+    assert corvale["Base (n)"] == 111 and isinstance(corvale["Base (n)"], int)
+    assert corvale["NPS"] == 21.1
+
+
+def test_suppressed_cells_stay_as_star(df, config):
+    # October Kestrel has base 0 until the code-14 decision is recorded.
+    row = calc.compute_report(df, config, 202610).summary_frame().loc["Kestrel Mutual"]
+    assert row["Base (n)"] == 0
+    assert (row.drop("Base (n)") == "*").all()
+
+
+def test_header_shows_data_month(df, config):
+    assert calc.compute_report(df, config, 202609).header_label() == (
+        "Data month: September 2026"
+    )
