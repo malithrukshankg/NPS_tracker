@@ -7,7 +7,7 @@ inputs/report_spec.md:
 - percentages are weighted by `weight`, bases are unweighted counts;
 - don't know (99) is left out of the base and of every figure;
 - a base under 30 shows '*' in place of every figure except the base;
-- rounding to 1 dp happens once, on the printed value (assumptions #8).
+- rounding to 1 dp happens once, on the printed value.
 """
 from __future__ import annotations
 
@@ -90,7 +90,7 @@ def row_masks(df: pd.DataFrame, config: BankConfig) -> dict[str, pd.Series]:
     """Who is in each report row: five brands, then Total market.
 
     Total market is everyone in df, whatever their main_bank code, so a code
-    missing from the config still counts there (assumptions #9).
+    missing from the config still counts there.
     """
     masks = {b.name: df["main_bank"].isin(b.codes) for b in config.brands}
     masks[TOTAL_LABEL] = pd.Series(True, index=df.index)
@@ -174,7 +174,7 @@ class TrendCell:
     result: NpsResult | None  # None when the period isn't fully in the file
 
     def display(self) -> float | str | None:
-        """Blank if the period isn't covered (assumptions #16), '*' under the
+        """Blank if the period isn't covered (assumptions Q5), '*' under the
         base, else the NPS. Suppression uses the pooled 3-month base."""
         if self.result is None:
             return None

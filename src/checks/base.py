@@ -43,7 +43,7 @@ def code_text(code) -> str:
 
 
 def scoped_severity(bad: pd.DataFrame, month: Month) -> Severity:
-    """FAIL if any bad row is in the report window, else WARN (assumptions #12)."""
+    """FAIL if any bad row is in the report window, else WARN."""
     return Severity.FAIL if bad["wave_month"].isin(report_window(month)).any() else Severity.WARN
 
 

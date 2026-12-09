@@ -26,7 +26,7 @@ def find_data_file(data_dir: Path) -> Path:
     """Return the newest .sav in data_dir (by modification time).
 
     Resolved by convention rather than a hardcoded name, because next month's
-    delivery will be called ...Nov26.sav (assumptions.md #3).
+    delivery will be called ...Nov26.sav (assumptions.md Q9).
     """
     files = sorted(Path(data_dir).glob("*.sav"), key=lambda p: p.stat().st_mtime)
     if not files:

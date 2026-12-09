@@ -70,8 +70,8 @@ October is base 44, NPS 7.8.
 
 ## 6. Assumptions
 
-All 22 are in `writing/assumptions.md`, each with the question I'd have
-asked, and the open questions are listed together at the top. Key ones: rounding is half away from zero, on the printed figure
+`writing/assumptions.md` lists 12 open questions, each with what I assumed
+meanwhile, followed by the four main assumptions in full. Key ones: rounding is half away from zero, on the printed figure
 only. October's change is against September recalculated (21.1), not the
 published 13.3. Trend suppresses on the pooled base. Check thresholds are
 judgement calls.

@@ -6,7 +6,7 @@ place. Scope says what the check reads:
 
     Whole file       every month in the delivery; same result whatever month
                      is selected
-    Report months    the selected month and the 14 before it (assumptions #12):
+    Report months    the selected month and the 14 before it:
                      a problem there FAILs, the same problem only in older
                      months WARNs
     Selected month   the selected month, compared with the months before it

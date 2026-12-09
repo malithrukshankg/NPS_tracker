@@ -25,7 +25,7 @@ def check_unmapped_bank_codes(
 
     Not fixed automatically: whether a new code continues an existing row
     (a rebrand) or is a new bank is the account team's decision, recorded in
-    config/bank_codes.yml (assumptions #4).
+    config/bank_codes.yml (assumptions #3).
     """
     labels = getattr(meta, "variable_value_labels", {}).get("main_bank", {})
     known = config.known_codes()

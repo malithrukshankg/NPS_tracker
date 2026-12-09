@@ -7,7 +7,7 @@ from data import Month, month_long
 
 from .base import CheckResult, Severity, months_text, scoped_severity
 
-# Judgement, not given (assumptions #14).
+# Judgement, not given (assumptions Q7).
 WEIGHT_SUM_TOLERANCE = 0.01  # a month's weights sum to its row count within 1%
 WEIGHT_MEDIAN_TOLERANCE = 0.02  # and to within 2% of the median month
 WEIGHT_MIN, WEIGHT_MAX = 0.2, 5.0

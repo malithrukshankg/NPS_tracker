@@ -4,7 +4,7 @@ Each check returns a CheckResult with a plain-words message (what is wrong)
 and an action (what to do next). FAIL stops the build; WARN is shown and
 logged; FIXED means the code corrected the data and says so.
 
-Scope (assumptions #12): a problem inside the months the report uses (the
+Scope: a problem inside the months the report uses (the
 report month and the 14 before it, which the 13 trend periods need) is a
 FAIL; the same problem only in older months is a WARN.
 

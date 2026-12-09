@@ -59,7 +59,7 @@ neither calculates a figure.
 - **The data dictionary isn't updated for code 14.** It's RFI's file, so C06
   keeps warning.
 - **Check thresholds aren't validated with Fieldline.** They're judgement
-  calls (assumptions 14 and 15).
+  calls (assumptions Q7).
 - **No Excel formatting.** Values are right, but there are no number formats,
   so 24.0 shows as 24.
 - **No CI, scheduler or email alerting**, only the plan in the README.

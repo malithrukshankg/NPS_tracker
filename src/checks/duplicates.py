@@ -15,7 +15,7 @@ def check_exact_duplicates(
 
     Safe to fix automatically: an identical copy carries no information, and
     keeping it counts one person twice. Runs over the whole file
-    (assumptions #13).
+    (assumptions Q6).
     """
     dupes = df.duplicated(keep="first")
     if not dupes.any():
