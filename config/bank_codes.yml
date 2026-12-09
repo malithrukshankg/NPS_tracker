@@ -1,0 +1,19 @@
+# Brands reported as rows, in report order.
+# `codes` lists every main_bank value mapping to the row. A code present in
+# the data but not listed here fails the build (see src/checks.py) — this is
+# how an unannounced brand change is caught rather than silently absorbed.
+brands:
+  - name: Corvale Bank
+    codes: [1]
+  - name: Northgate Bank
+    codes: [2]
+  - name: Harbourline
+    codes: [3]
+  - name: Kestrel Mutual
+    codes: [4]
+  - name: Copperfield Bank
+    codes: [5]
+
+# Present in the data, not reported as their own row, but included in
+# Total market.
+other_codes: [97]

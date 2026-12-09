@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.streamlit/
+# supplied data and client files — not part of the deliverable
+data/
+inputs/

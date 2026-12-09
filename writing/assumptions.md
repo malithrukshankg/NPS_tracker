@@ -1,0 +1,41 @@
+# Assumptions and questions
+
+Appended as decisions are made. Format: the assumption, the reason, and the
+question I would have asked in the real job.
+
+## Made
+
+1. **Weighted percentages use the summed weights of respondents in the base,
+   not the printed base count.** `inputs/report_spec.md` defines Base as an
+   unweighted count but states percentages are weighted; "as a share of the
+   base" is therefore read as a share of summed weights. Only reading where
+   Promoters + Passives + Detractors = 100, which the September workbook
+   confirms.
+   *Would ask:* confirm the denominator convention.
+
+2. **Satisfied % suppresses on its own base.** Each question has its own
+   don't-knows, so the satisfaction base differs from the NPS base. The spec
+   prints only the NPS base and does not say which base drives suppression.
+   No effect on October's output — checked every bank-month in the file.
+   *Would ask:* should the Satisfied base be shown, and suppress independently?
+
+3. **Data file resolved by convention, not hardcoded filename.** Next month's
+   delivery will be `...Nov26.sav`.
+   *Would ask Fieldline:* is the filename convention stable?
+
+## Open — needs an account-team decision
+
+4. **Kestrel rebrand.** Reporting Kestrel as one continuous series through the
+   name change is client-facing, not technical.
+   *Would ask Sam:* one unbroken series, or a relabelled row from October?
+   And should the row heading become "Kestrel Bank"?
+
+## Could not resolve
+
+5. **The October draft that prompted the email is not in the pack**, so it
+   cannot be diffed. Only the correct October figures can be stated, not where
+   the manual draft went wrong.
+
+## Did not get to
+
+(fill in before sending)
