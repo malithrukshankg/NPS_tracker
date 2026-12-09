@@ -79,52 +79,6 @@ decided and can be revisited.
     that code 14 isn't in the data dictionary. That's correct, because the
     dictionary is RFI's file and I haven't edited it.
 
-## The build and the app
-
-11. **Output and defaults.** The workbook is named
-    `Corvale NPS Tracker - Oct 2026.xlsx`, matching the September file. With
-    no `--month`, the build uses the latest month in the file, so it can run
-    unattended. The template is filled in place, not rebuilt, so the layout
-    and footer can't drift from it. Row labels in A5:A10 are written from
-    `bank_codes.yml`, so a renamed row needs no code change.
-
-20. **The app is read-only and never serves stale results.** It calls
-    the same `run_month` as the build, and never writes a workbook, log or
-    history snapshot. Results are cached, but the cache key includes the
-    modified time of the `.sav`, `bank_codes.yml` and the dictionary, so
-    recording the Kestrel decision shows up straight away. Streamlit's usage
-    statistics are turned off in `.streamlit/config.toml`, because an
-    internal tool on a client server shouldn't send telemetry anywhere.
-
-22. **Check descriptions open on click, not on hover.** Clicking a row in the
-    app's checks table shows what that check looks for, why it matters, and
-    its scope (whole file, report months, or selected month). Streamlit's
-    table can't show a tooltip on a row, so it's click. The descriptions sit
-    in `src/checks/descriptions.py`, next to the checks, and a test fails if a
-    check has none. The scope line is there because most checks read the
-    whole file, so the checks table looks the same whatever month is picked.
-    The check log prints the same description above each result, so someone
-    reading the log alone knows what each check is for.
-
-## Could not resolve from the pack
-
-5. **The October draft that prompted the email is not in the pack**, so it
-   cannot be diffed cell by cell. *Partly resolved:* the old hand-build
-   method, with don't-know counted as a detractor and run on the raw file
-   with the 40 duplicates still in, gives Corvale October exactly 4.8, the
-   figure in Sam's email. The same method gives September 13.3, the
-   published figure. So the draft is explained by both defects together.
-   Only Corvale's figure is quoted in the email, so the other rows can't be
-   confirmed.
-
-21. **How far back the don't-know error goes.** Only the September workbook
-    is in the pack. Its Trend sheet is wrong in all 78 cells, going back to
-    "3m to Sep-25", so the hand build used the same method throughout that
-    workbook. Whether earlier monthly reports went to the client with the
-    same error can't be checked from here.
-    *Would ask the account team:* can we have the earlier reports as sent,
-    to diff them the same way (`src/diff_workbook.py`)?
-
 ## Did not get to
 
 Each item says what's missing, and what would close it. A shorter version is
