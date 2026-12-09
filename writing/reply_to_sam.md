@@ -20,10 +20,11 @@ the same bank, so the line carries on unbroken (October: 7.8, against 9.7 in
 September). Can you confirm that's right, and whether
 the row should now be headed "Kestrel Bank"?
 
-**Can we trust September?** The satisfaction figures were right. The
-recommend scores were calculated the wrong way for every bank — all
-understated, with Northgate and Harbourline shown falling when both rose. We recommend sending the client a
-corrected September report. Earlier months were probably affected too; we're checking.
+**Can we trust September?** The satisfaction figures were right. The NPS
+figures were calculated the wrong way for every bank — all understated, with
+Northgate and Harbourline shown falling when both rose. We recommend sending
+the client a corrected September report. Earlier months were probably
+affected too; we're checking.
 
 Happy to talk it through before Thursday's call.
 
