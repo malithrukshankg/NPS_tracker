@@ -23,8 +23,10 @@ the row should now be headed "Kestrel Bank"?
 **Can we trust September?** The satisfaction figures were right. The NPS
 figures were calculated the wrong way for every bank — all understated, with
 Northgate and Harbourline shown falling when both rose. We recommend sending
-the client a corrected September report. Earlier months were probably
-affected too; we're checking.
+the client a corrected September report, ideally before Thursday: they
+currently hold 13.3 for September, so October will read as a rise against it
+rather than the small fall it is. Earlier months were probably affected too;
+we're checking.
 
 Happy to talk it through before Thursday's call.
 
