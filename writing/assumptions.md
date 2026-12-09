@@ -95,6 +95,19 @@ question I would have asked in the real job.
     *Would ask Fieldline:* what weighting caps do you use, and is 450
     interviews a month a fixed target?
 
+15. **Plausibility thresholds, also judgement.**
+    - A month's interview count may be within 5% of the median month (C14).
+    - A bank that had at least 30 respondents last month and none this month
+      fails the build (C15). Falling by more than half gives a WARN. These use
+      respondent counts (people naming that bank), not the NPS base, because
+      the question is whether the people are in the file at all.
+    - Q2 "don't know" may move up to 10 points against the previous three
+      months pooled, unweighted (C17). On this file it runs 4–8% a month.
+    C15 catches Kestrel a second way, separate from C05, so one check
+    breaking or being loosened wouldn't hide the problem.
+    *Would ask Fieldline:* what month-to-month swing in bank counts is normal
+    for this sample design?
+
 ## Open — needs an account-team decision
 
 4. **Kestrel rebrand.** Reporting Kestrel as one continuous series through the

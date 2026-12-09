@@ -260,3 +260,76 @@ def test_october_values_weights_dates_clean(october):
     by_id = {r.check_id: r.severity for r in october.checks}
     for cid in ("C07", "C08", "C09", "C10", "C11", "C12"):
         assert by_id[cid] is Severity.PASS, cid
+
+
+# --- C13-C15, C17 (step 9) ---
+
+def months_frame(sizes):
+    """sizes: {month: rows}; everyone Corvale with score 9."""
+    rows, i = [], 0
+    for m, n in sizes.items():
+        for _ in range(n):
+            rows.append((i, m, 1, 9))
+            i += 1
+    return frame(rows)
+
+
+def test_month_coverage_pass():
+    df = months_frame({202608: 1, 202609: 1, 202610: 1})
+    assert checks.check_month_coverage(df, 202610).severity is Severity.PASS
+
+
+def test_month_coverage_gap_in_window_fails():
+    r = checks.check_month_coverage(months_frame({202608: 1, 202610: 1}), 202610)
+    assert r.severity is Severity.FAIL and "September 2026" in r.message
+
+
+def test_month_coverage_old_gap_warns():
+    r = checks.check_month_coverage(months_frame({202301: 1, 202508: 1, 202509: 1, 202510: 1,
+                                                  202511: 1, 202512: 1, 202601: 1, 202602: 1,
+                                                  202603: 1, 202604: 1, 202605: 1, 202606: 1,
+                                                  202607: 1, 202608: 1, 202609: 1, 202610: 1}),
+                                    202610)
+    assert r.severity is Severity.WARN
+
+
+def test_month_sizes():
+    assert checks.check_month_sizes(
+        months_frame({202608: 100, 202609: 100, 202610: 104})).severity is Severity.PASS
+    r = checks.check_month_sizes(months_frame({202608: 100, 202609: 100, 202610: 110}))
+    assert r.severity is Severity.WARN and "October 2026 has 110" in r.message
+
+
+def test_brand_presence_vanished_fails():
+    df = frame([(i, 202609, 4, 9) for i in range(30)] + [(100, 202610, 1, 9)])
+    r = checks.check_brand_presence(df, CONFIG, 202610)
+    assert r.severity is Severity.FAIL
+    assert "Kestrel Mutual had 30 respondents in September 2026 and 0" in r.message
+
+
+def test_brand_presence_halved_warns():
+    df = frame([(i, 202609, 4, 9) for i in range(40)] + [(100 + i, 202610, 4, 9) for i in range(19)])
+    assert checks.check_brand_presence(df, CONFIG, 202610).severity is Severity.WARN
+
+
+def test_brand_presence_small_bases_ignored():
+    df = frame([(i, 202609, 4, 9) for i in range(29)] + [(100, 202610, 1, 9)])
+    assert checks.check_brand_presence(df, CONFIG, 202610).severity is Severity.PASS
+
+
+def test_dont_know_rate():
+    prev = [(i, m, 1, 99 if i % 20 == 0 else 9) for m in (202607, 202608, 202609)
+            for i in range(m * 100, m * 100 + 20)]
+    ok = frame(prev + [(i, 202610, 1, 9) for i in range(20)])
+    assert checks.check_dont_know_rate(ok, 202610).severity is Severity.PASS
+    spike = frame(prev + [(i, 202610, 1, 99 if i < 5 else 9) for i in range(20)])
+    r = checks.check_dont_know_rate(spike, 202610)
+    assert r.severity is Severity.WARN and "25.0% in October 2026" in r.message
+
+
+def test_october_fails_brand_presence_for_kestrel(october):
+    c15 = next(r for r in october.checks if r.check_id == "C15")
+    assert c15.severity is Severity.FAIL
+    assert "Kestrel Mutual had 51 respondents in September 2026 and 0" in c15.message
+    by_id = {r.check_id: r.severity for r in october.checks}
+    assert all(by_id[c] is Severity.PASS for c in ("C13", "C14", "C17"))

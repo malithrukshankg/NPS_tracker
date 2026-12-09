@@ -1,7 +1,7 @@
 Checks for September 2026
 Data file: Corvale Consumer Pulse Oct26.sav
-Run at:    2026-12-09 16:30
-Summary:   3 PASS, 1 FIXED, 2 WARN, 0 FAIL
+Run at:    2026-12-09 16:39
+Summary:   13 PASS, 1 FIXED, 2 WARN, 0 FAIL
 Outcome:   OK TO BUILD.
 
 [PASS] C01 required_variables
@@ -24,3 +24,33 @@ Outcome:   OK TO BUILD.
 [WARN] C06 label_drift
     Code 14 of main_bank is labelled 'Kestrel Bank' in the file but isn't in our data dictionary.
     What to do: Confirm the change with Fieldline. Update the data dictionary if it is intended.
+
+[PASS] C07 score_ranges
+    Q2 and Q3 hold only allowed codes, with no blanks.
+
+[PASS] C08 other_codes
+    Region, age, gender and product codes match the data dictionary.
+
+[PASS] C09 weights_valid
+    Every interview has a positive weight.
+
+[PASS] C10 weight_totals
+    Each month's weights add up to its interview count (about 450).
+
+[PASS] C11 extreme_weights
+    All weights are between 0.2 and 5.
+
+[PASS] C12 interview_dates
+    Every interview date falls in the month it counts towards.
+
+[PASS] C13 month_coverage
+    No months missing from July 2025 to September 2026.
+
+[PASS] C14 month_sizes
+    Every month has about 450 interviews.
+
+[PASS] C15 brand_presence
+    Every bank's respondent count is in line with August 2026.
+
+[PASS] C17 dont_know_rate
+    'Don't know' at Q2 is 8.0% in September 2026, against 5.6% over the previous three months.
