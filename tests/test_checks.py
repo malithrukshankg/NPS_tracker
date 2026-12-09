@@ -104,6 +104,7 @@ def test_format_log_says_build_stopped():
     log = checks.format_log(results, month=202610, data_file=Path("x.sav"),
                             run_at=datetime(2026, 12, 9, 9, 0))
     assert "BUILD STOPPED" in log and "[FAIL] C02" in log and "What to do: act" in log
+    assert "Checks:     The selected month has interviews" in log and "Result:     msg" in log
 
 
 # --- real October data ---

@@ -13,6 +13,7 @@ from .codes import (check_label_drift, check_other_codes, check_provisional_mapp
                     check_score_ranges, check_unmapped_bank_codes)
 from .coverage import (check_brand_presence, check_dont_know_rate, check_interview_dates,
                        check_month_coverage, check_month_sizes)
+from .descriptions import describe
 from .duplicates import check_conflicting_ids, check_exact_duplicates
 from .history import check_history_moved
 from .report import check_trend_pool_complete
@@ -86,7 +87,12 @@ def format_log(
     ]
     for r in results:
         lines.append(f"[{r.severity.value}] {r.check_id} {r.name}")
-        lines.append(f"    {r.message}")
+        about = describe(r.check_id)
+        if about is not None:
+            lines.append(f"    Checks:     {about.looks_for}")
+            lines.append(f"    Why:        {about.why}")
+            lines.append(f"    Scope:      {about.scope}")
+        lines.append(f"    Result:     {r.message}")
         if r.action and r.severity is not Severity.PASS:
             lines.append(f"    What to do: {r.action}")
         lines.append("")

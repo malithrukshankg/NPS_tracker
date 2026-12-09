@@ -172,6 +172,8 @@ question I would have asked in the real job.
     in `src/checks/descriptions.py`, next to the checks, and a test fails if a
     check has none. The scope line is there because most checks read the
     whole file, so the checks table looks the same whatever month is picked.
+    The check log prints the same description above each result, so someone
+    reading the log alone knows what each check is for.
 
 ## Open — needs an account-team decision
 

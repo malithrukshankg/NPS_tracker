@@ -1,0 +1,82 @@
+{
+  "202507": {
+    "rows": 450,
+    "weight_sum": 449.9995,
+    "sha256": "e44ee4ca8e2318156f299b8b420e1e765a330af05d800b018929a1ef9caf6bf5"
+  },
+  "202508": {
+    "rows": 450,
+    "weight_sum": 449.9997,
+    "sha256": "71ce473c6299e50492fd29b3bcc0d29231766e2c41ea9f55dc798b5ef3b12a79"
+  },
+  "202509": {
+    "rows": 450,
+    "weight_sum": 449.9999,
+    "sha256": "cf6bafec68fd68111c4b9852594dce17da8e47d0f55645a7d58c04cf495eeb54"
+  },
+  "202510": {
+    "rows": 450,
+    "weight_sum": 449.9999,
+    "sha256": "dd5aee9dc95d028a6f1d0c3f2eced8edeac5bc5fc28d29306f2faf21be713ba3"
+  },
+  "202511": {
+    "rows": 450,
+    "weight_sum": 449.9992,
+    "sha256": "bef6c501d425c0e592ce6addc1bf328b48aac6e15d5d538b29a2c689993db52b"
+  },
+  "202512": {
+    "rows": 450,
+    "weight_sum": 449.9991,
+    "sha256": "6a5bd7356bafbb699df2fcccf7d56fe35696458e6e2f92a24b50e74ccd58c143"
+  },
+  "202601": {
+    "rows": 450,
+    "weight_sum": 449.9991,
+    "sha256": "065258abb66f595a702ddea8e7c6d9be7832f3d4dcd97a7c6427bc9cd88fb97a"
+  },
+  "202602": {
+    "rows": 450,
+    "weight_sum": 450.0,
+    "sha256": "9f62d7e02e9fd52831ac0072718042c4219d147e332733c2806bb136cd393d51"
+  },
+  "202603": {
+    "rows": 450,
+    "weight_sum": 450.0001,
+    "sha256": "2ba5724cf06168832fa5085d29dffb487f4e9c1b96a4a7e868c0a1927a04e822"
+  },
+  "202604": {
+    "rows": 450,
+    "weight_sum": 450.0004,
+    "sha256": "70199ee0c94f40ed60b59c305719828f9cbf5dc8e405de33de16770ddb2b48a1"
+  },
+  "202605": {
+    "rows": 450,
+    "weight_sum": 449.9996,
+    "sha256": "b389f19b8dcf7f418db2be1eb68d7702cd7d6fd84c1fb1f5a23f2eed72d5296b"
+  },
+  "202606": {
+    "rows": 450,
+    "weight_sum": 450.0002,
+    "sha256": "83699597cf311af557e85aea1ab3b18209cd87c41794f97c0e6b6fe57adbe760"
+  },
+  "202607": {
+    "rows": 450,
+    "weight_sum": 450.0015,
+    "sha256": "d99aebc5576fcb13f4ff44fdcbd6ca4f67ebe35e4aca03098546c4857700e83f"
+  },
+  "202608": {
+    "rows": 450,
+    "weight_sum": 449.9996,
+    "sha256": "d6402af0ac2713a1bacc3cd8c7dc84d0c70539a59769ba4cc620a90a283c5900"
+  },
+  "202609": {
+    "rows": 450,
+    "weight_sum": 449.9985,
+    "sha256": "1a8ae63660c503d6c830b2ba6c417048c961e2dc3ba79c0bf6117768c762c50d"
+  },
+  "202610": {
+    "rows": 450,
+    "weight_sum": 449.9991,
+    "sha256": "8493e063ddfbbf30a29ca6fc4c993468a8c69e5684b8a5da08d6a75f868fe2b7"
+  }
+}

@@ -1,4 +1,5 @@
-"""What each check looks for and why, in plain words, for the app.
+"""What each check looks for and why, in plain words, for the app and the
+check log.
 
 Kept beside the checks so a new check gets its description in the same
 place. Scope says what the check reads:
