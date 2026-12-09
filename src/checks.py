@@ -253,6 +253,145 @@ def check_label_drift(meta, dictionary: Dictionary) -> list[CheckResult]:
     ]
 
 
+# --- C07-C12: values, weights and dates ------------------------------------------
+
+# Judgement, not given (assumptions #14).
+WEIGHT_SUM_TOLERANCE = 0.01  # a month's weights sum to its row count within 1%
+WEIGHT_MEDIAN_TOLERANCE = 0.02  # and to within 2% of the median month
+WEIGHT_MIN, WEIGHT_MAX = 0.2, 5.0
+
+SCORE_VARS = ("nps_rec", "sat_overall")  # feed the report: bad codes FAIL
+OTHER_CODED_VARS = ("region", "age_band", "gender",
+                    "prod_1", "prod_2", "prod_3", "prod_4", "prod_5")  # not used: WARN
+
+
+def _scoped(bad: pd.DataFrame, month: Month) -> Severity:
+    """FAIL if any bad row is in the report window, else WARN (assumptions #12)."""
+    return Severity.FAIL if bad["wave_month"].isin(report_window(month)).any() else Severity.WARN
+
+
+def _values_text(values: pd.Series) -> str:
+    return ", ".join(_code_text(v) for v in sorted(values.unique(), key=lambda v: (pd.isna(v), v)))
+
+
+def _bad_codes(df: pd.DataFrame, var: str, dictionary: Dictionary) -> pd.DataFrame:
+    allowed = set(dictionary.codes.get(var, {}))
+    return df[~df[var].isin(allowed)]  # blanks are not in allowed either
+
+
+def check_score_ranges(df: pd.DataFrame, dictionary: Dictionary, month: Month) -> CheckResult:
+    """Q2 and Q3 hold only dictionary codes (0-10 / 1-5, or 99), never blank."""
+    problems, worst = [], Severity.PASS
+    for var in SCORE_VARS:
+        bad = _bad_codes(df, var, dictionary)
+        if bad.empty:
+            continue
+        problems.append(
+            f"{var} has {len(bad)} answers outside the allowed codes "
+            f"({_values_text(bad[var])}) in {_months_text(bad['wave_month'])}."
+        )
+        if _scoped(bad, month) is Severity.FAIL:
+            worst = Severity.FAIL
+        elif worst is Severity.PASS:
+            worst = Severity.WARN
+    if not problems:
+        return CheckResult("C07", "score_ranges", Severity.PASS,
+                           "Q2 and Q3 hold only allowed codes, with no blanks.")
+    return CheckResult(
+        "C07", "score_ranges", worst,
+        " ".join(problems) + " A blank is not a don't know (99), so it can't be left out quietly.",
+        "Ask Fieldline what these answers should be. Don't recode by hand.",
+    )
+
+
+def check_other_codes(df: pd.DataFrame, dictionary: Dictionary) -> CheckResult:
+    """Variables the report doesn't use still hold dictionary codes."""
+    problems = []
+    for var in OTHER_CODED_VARS:
+        if var not in df.columns:
+            continue
+        bad = _bad_codes(df, var, dictionary)
+        if not bad.empty:
+            problems.append(f"{var} has unexpected codes {_values_text(bad[var])} "
+                            f"({len(bad)} interviews)")
+    if not problems:
+        return CheckResult("C08", "other_codes", Severity.PASS,
+                           "Region, age, gender and product codes match the data dictionary.")
+    return CheckResult(
+        "C08", "other_codes", Severity.WARN,
+        "; ".join(problems) + ". These aren't used in the report.",
+        "Pass on to Fieldline.",
+    )
+
+
+def check_weights_valid(df: pd.DataFrame, month: Month) -> CheckResult:
+    """Every weight is present and above zero."""
+    bad = df[~(df["weight"] > 0)]  # NaN compares False, so blanks are caught
+    if bad.empty:
+        return CheckResult("C09", "weights_valid", Severity.PASS,
+                           "Every interview has a positive weight.")
+    return CheckResult(
+        "C09", "weights_valid", _scoped(bad, month),
+        f"{len(bad)} interviews in {_months_text(bad['wave_month'])} have a missing, "
+        "zero or negative weight, so every percentage for those months would be wrong.",
+        "Ask Fieldline to re-run the weighting and re-deliver.",
+    )
+
+
+def check_weight_totals(df: pd.DataFrame) -> CheckResult:
+    """Each month's weights add up to its interview count, like other months."""
+    by_month = df.groupby("wave_month")["weight"].agg(["sum", "size"])
+    median = by_month["sum"].median()
+    off = by_month[
+        ((by_month["sum"] - by_month["size"]).abs() > WEIGHT_SUM_TOLERANCE * by_month["size"])
+        | ((by_month["sum"] - median).abs() > WEIGHT_MEDIAN_TOLERANCE * median)
+    ]
+    if off.empty:
+        return CheckResult("C10", "weight_totals", Severity.PASS,
+                           f"Each month's weights add up to its interview count (about {median:.0f}).")
+    parts = [f"{month_long(int(m))} add up to {r['sum']:.1f} across {int(r['size'])} interviews"
+             for m, r in off.iterrows()]
+    return CheckResult(
+        "C10", "weight_totals", Severity.WARN,
+        f"Weights for {'; '.join(parts)}. Other months add up to about {median:.0f}.",
+        "Ask Fieldline whether the weighting targets or the sample changed.",
+    )
+
+
+def check_extreme_weights(df: pd.DataFrame) -> CheckResult:
+    """No single interview carries an outsized share of a result."""
+    bad = df[(df["weight"] < WEIGHT_MIN) | (df["weight"] > WEIGHT_MAX)]
+    if bad.empty:
+        return CheckResult("C11", "extreme_weights", Severity.PASS,
+                           f"All weights are between {WEIGHT_MIN} and {WEIGHT_MAX:g}.")
+    return CheckResult(
+        "C11", "extreme_weights", Severity.WARN,
+        f"{len(bad)} interviews in {_months_text(bad['wave_month'])} have weights outside "
+        f"{WEIGHT_MIN}-{WEIGHT_MAX:g} (smallest {bad['weight'].min():.2f}, largest "
+        f"{bad['weight'].max():.2f}). A few people are carrying a lot of the result.",
+        "Ask Fieldline for their weighting caps.",
+    )
+
+
+def check_interview_dates(df: pd.DataFrame) -> CheckResult:
+    """Each interview was done in the calendar month it counts towards."""
+    dates = pd.to_datetime(df["int_date"], errors="coerce")
+    date_month = dates.dt.year * 100 + dates.dt.month
+    bad = df[dates.isna() | (date_month != df["wave_month"])]
+    if bad.empty:
+        return CheckResult("C12", "interview_dates", Severity.PASS,
+                           "Every interview date falls in the month it counts towards.")
+    bad_dates = dates[bad.index]
+    shown = (f"{bad_dates.min():%d %b %Y} to {bad_dates.max():%d %b %Y}"
+             if bad_dates.notna().any() else "no date given")
+    return CheckResult(
+        "C12", "interview_dates", Severity.WARN,
+        f"{len(bad)} interviews counted towards {_months_text(bad['wave_month'])} have a "
+        f"missing date or one outside that month ({shown}).",
+        "Ask Fieldline whether the month assignment is right.",
+    )
+
+
 # --- Running the checks --------------------------------------------------------
 
 def check_data(
@@ -279,6 +418,14 @@ def check_data(
     results.append(check_conflicting_ids(df, month))
     results.append(check_unmapped_bank_codes(df, meta, config, month))
     results.extend(check_label_drift(meta, dictionary))
+    results += [
+        check_score_ranges(df, dictionary, month),
+        check_other_codes(df, dictionary),
+        check_weights_valid(df, month),
+        check_weight_totals(df),
+        check_extreme_weights(df),
+        check_interview_dates(df),
+    ]
     return df, results
 
 

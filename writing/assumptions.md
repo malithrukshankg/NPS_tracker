@@ -83,6 +83,18 @@ question I would have asked in the real job.
     *Would ask Fieldline:* confirm the 40 October repeats are the re-sent
     14–15 Oct upload and not real re-interviews.
 
+14. **Check thresholds are judgement, not given.** Each month's weights
+    must add up to its interview count within 1%, and to within 2% of the
+    median month. Single weights must sit between 0.2 and 5. They are named
+    constants at the top of the C07–C12 block in `src/checks.py`. On this
+    file the real weights run 0.28–2.88 and every month adds up to exactly
+    450.00 once duplicates are removed, so nothing fires. Run on the raw file,
+    the weight-total check flags October at 489.7, so it would have caught the
+    duplicates on its own as well.
+    A blank at Q2 or Q3 counts as a data error (C07, FAIL), not a don't know.
+    *Would ask Fieldline:* what weighting caps do you use, and is 450
+    interviews a month a fixed target?
+
 ## Open — needs an account-team decision
 
 4. **Kestrel rebrand.** Reporting Kestrel as one continuous series through the

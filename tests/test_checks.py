@@ -178,3 +178,85 @@ def test_september_still_builds():
         pytest.skip("data/ or inputs/ not present (gitignored)")
     run = pipeline.run_month(202609)
     assert not run.failed and run.report is not None
+
+
+# --- C07-C12 (step 8) ---
+
+CODES = data.Dictionary(
+    variable_labels={},
+    codes={"nps_rec": {**{i: "" for i in range(11)}, 99: "Don't know"},
+           "sat_overall": {**{i: "" for i in range(1, 6)}, 99: "Don't know"},
+           "region": {i: "" for i in range(1, 6)}},
+)
+
+
+def scored(rows):
+    """rows: (wave_month, nps_rec, sat_overall, weight)."""
+    df = frame([(i, m, 1, n) for i, (m, n, _, _) in enumerate(rows)])
+    df["sat_overall"] = [s for _, _, s, _ in rows]
+    df["weight"] = [w for *_, w in rows]
+    df["region"] = 1.0
+    return df
+
+
+def test_score_ranges_pass():
+    df = scored([(202610, 0, 1, 1.0), (202610, 10, 5, 1.0), (202610, 99, 99, 1.0)])
+    assert checks.check_score_ranges(df, CODES, 202610).severity is Severity.PASS
+
+
+@pytest.mark.parametrize("nps, sat", [(11, 4), (float("nan"), 4), (5, 0)])
+def test_score_ranges_fail(nps, sat):
+    df = scored([(202610, nps, sat, 1.0)])
+    assert checks.check_score_ranges(df, CODES, 202610).severity is Severity.FAIL
+
+
+def test_score_ranges_outside_window_warn():
+    df = scored([(202301, 11, 4, 1.0), (202610, 5, 4, 1.0)])
+    assert checks.check_score_ranges(df, CODES, 202610).severity is Severity.WARN
+
+
+def test_other_codes():
+    df = scored([(202610, 5, 4, 1.0)])
+    assert checks.check_other_codes(df, CODES).severity is Severity.PASS
+    df["region"] = 9.0
+    r = checks.check_other_codes(df, CODES)
+    assert r.severity is Severity.WARN and "region has unexpected codes 9" in r.message
+
+
+@pytest.mark.parametrize("w", [0.0, -1.0, float("nan")])
+def test_weights_valid_fail(w):
+    df = scored([(202610, 5, 4, 1.0), (202610, 5, 4, w)])
+    r = checks.check_weights_valid(df, 202610)
+    assert r.severity is Severity.FAIL and r.message.startswith("1 interviews")
+
+
+def test_weights_valid_pass():
+    assert checks.check_weights_valid(scored([(202610, 5, 4, 0.5)]), 202610).severity is Severity.PASS
+
+
+def test_weight_totals():
+    ok = scored([(m, 5, 4, 1.0) for m in (202608, 202609, 202610) for _ in range(10)])
+    assert checks.check_weight_totals(ok).severity is Severity.PASS
+    ok.loc[ok["wave_month"] == 202610, "weight"] = 1.1
+    r = checks.check_weight_totals(ok)
+    assert r.severity is Severity.WARN and "October 2026 add up to 11.0" in r.message
+
+
+def test_extreme_weights():
+    assert checks.check_extreme_weights(scored([(202610, 5, 4, 1.0)])).severity is Severity.PASS
+    r = checks.check_extreme_weights(scored([(202610, 5, 4, 1.0), (202610, 5, 4, 6.0)]))
+    assert r.severity is Severity.WARN and "largest 6.00" in r.message
+
+
+def test_interview_dates():
+    df = scored([(202610, 5, 4, 1.0), (202610, 5, 4, 1.0)])
+    assert checks.check_interview_dates(df).severity is Severity.PASS
+    df.loc[1, "int_date"] = date(2026, 11, 2)
+    r = checks.check_interview_dates(df)
+    assert r.severity is Severity.WARN and "02 Nov 2026" in r.message
+
+
+def test_october_values_weights_dates_clean(october):
+    by_id = {r.check_id: r.severity for r in october.checks}
+    for cid in ("C07", "C08", "C09", "C10", "C11", "C12"):
+        assert by_id[cid] is Severity.PASS, cid
