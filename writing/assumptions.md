@@ -23,6 +23,15 @@ question I would have asked in the real job.
    delivery will be `...Nov26.sav`.
    *Would ask Fieldline:* is the filename convention stable?
 
+6. **The .sav is read with `user_missing=True`.** 99 ("don't know") is
+   declared user-missing in SPSS. pyreadstat's default turns it into NaN:
+   on the October file, a default read gives 0 values of 99 and 403 NaN at
+   `nps_rec`, and this read gives 403 values of 99 and 0 NaN. Keeping 99
+   means a don't-know stays separate from a genuinely blank answer, which is
+   a data error.
+   *Would ask Fieldline:* can a blank (system-missing) ever appear at Q2/Q3,
+   and what would it mean?
+
 ## Open — needs an account-team decision
 
 4. **Kestrel rebrand.** Reporting Kestrel as one continuous series through the
