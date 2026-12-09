@@ -14,7 +14,7 @@ Where each check lives:
     structure.py   C01 required_variables, C02 report_month_present
     duplicates.py  C03 exact_duplicates (FIXED), C04 conflicting_ids
     codes.py       C05 unmapped_bank_codes, C06 label_drift,
-                   C07 score_ranges, C08 other_codes
+                   C07 score_ranges, C08 other_codes, C20 provisional_mapping
     weights.py     C09 weights_valid, C10 weight_totals, C11 extreme_weights
     coverage.py    C12 interview_dates, C13 month_coverage, C14 month_sizes,
                    C15 brand_presence, C17 dont_know_rate
@@ -29,6 +29,7 @@ from .base import CheckResult, Severity, WINDOW_BACK, report_window
 from .codes import (
     check_label_drift,
     check_other_codes,
+    check_provisional_mapping,
     check_score_ranges,
     check_unmapped_bank_codes,
 )
@@ -53,7 +54,7 @@ __all__ = [
     "check_required_variables", "check_report_month_present",
     "check_exact_duplicates", "check_conflicting_ids",
     "check_unmapped_bank_codes", "check_label_drift",
-    "check_score_ranges", "check_other_codes",
+    "check_score_ranges", "check_other_codes", "check_provisional_mapping",
     "check_weights_valid", "check_weight_totals", "check_extreme_weights",
     "check_interview_dates", "check_month_coverage", "check_month_sizes",
     "check_brand_presence", "check_dont_know_rate",

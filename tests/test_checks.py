@@ -449,3 +449,26 @@ def test_history_ignores_same_delivery_snapshot(tmp_path):
 def test_fingerprint_ignores_row_order():
     df = history_frame()
     assert checks.fingerprint_months(df) == checks.fingerprint_months(df.iloc[::-1])
+
+
+# --- C20 (step 14) ---
+
+def test_provisional_mapping():
+    brands = tuple(
+        dataclasses.replace(b, codes=(4, 14), provisional="rebrand, pending sign-off")
+        if b.name == "Kestrel Mutual" else dataclasses.replace(b, provisional=None)
+        for b in CONFIG.brands
+    )
+    pending = dataclasses.replace(CONFIG, brands=brands)
+    r = checks.check_provisional_mapping(pending)
+    assert r.severity is Severity.WARN
+    assert "Kestrel Mutual includes codes 4, 14 on a provisional basis" in r.message
+    confirmed = dataclasses.replace(pending, brands=tuple(
+        dataclasses.replace(b, provisional=None) for b in brands))
+    assert checks.check_provisional_mapping(confirmed).severity is Severity.PASS
+
+
+def test_arithmetic_allows_rounding_gap_of_exactly_tolerance(september):
+    # Real case from October: P 43.4, D 27.8, printed NPS 15.7 (from unrounded).
+    assert checks.report._off(15.7, 43.4 - 27.8, checks.report.NPS_TOLERANCE) is False
+    assert checks.report._off(15.8, 43.4 - 27.8, checks.report.NPS_TOLERANCE) is True

@@ -18,6 +18,8 @@ from .base import CheckResult, Severity
 SUM_TOLERANCE = 0.2  # P + Pa + D vs 100
 NPS_TOLERANCE = 0.1  # NPS vs P - D
 CHANGE_TOLERANCE = 0.15  # Change vs NPS - previous NPS
+# Printed values are binary floats: 15.7 - (43.4 - 27.8) is 0.10000000000000142.
+FLOAT_SLACK = 1e-9
 
 
 def check_trend_pool_complete(df: pd.DataFrame, config: BankConfig, month: Month) -> CheckResult:
@@ -58,6 +60,10 @@ def check_trend_pool_complete(df: pd.DataFrame, config: BankConfig, month: Month
     )
 
 
+def _off(actual: float, expected: float, tolerance: float) -> bool:
+    return abs(actual - expected) > tolerance + FLOAT_SLACK
+
+
 def _is_star(value) -> bool:
     return value == SUPPRESSED
 
@@ -87,10 +93,10 @@ def check_arithmetic(report: Report, df: pd.DataFrame, config: BankConfig) -> Ch
         if any(_is_star(v) for v in figures) != (base < SUPPRESS_BELOW):
             problems.append(f"{row.label}: '*' shown wrongly for base {base}")
         if not any(_is_star(v) for v in figures):
-            if abs(p + pa + dt - 100) > SUM_TOLERANCE:
+            if _off(p + pa + dt, 100, SUM_TOLERANCE):
                 problems.append(f"{row.label}: Promoters + Passives + Detractors = "
                                 f"{p + pa + dt:.1f}, not 100")
-            if abs(score - (p - dt)) > NPS_TOLERANCE:
+            if _off(score, p - dt, NPS_TOLERANCE):
                 problems.append(f"{row.label}: NPS {score} is not Promoters {p} minus "
                                 f"Detractors {dt}")
         sat = d["Satisfied %"]
@@ -100,7 +106,7 @@ def check_arithmetic(report: Report, df: pd.DataFrame, config: BankConfig) -> Ch
         change = d["Change vs previous month"]
         if row.prev is not None and not _is_star(change) and not _is_star(score):
             expected = score - round1(row.prev.nps)
-            if abs(change - expected) > CHANGE_TOLERANCE:
+            if _off(change, expected, CHANGE_TOLERANCE):
                 problems.append(f"{row.label}: change {change} is not NPS {score} minus "
                                 f"previous {round1(row.prev.nps)}")
 

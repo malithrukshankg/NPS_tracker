@@ -1,4 +1,4 @@
-"""C05-C08: codes and labels match the config and the data dictionary."""
+"""C05-C08, C20: codes and labels match the config and the data dictionary."""
 from __future__ import annotations
 
 import pandas as pd
@@ -155,4 +155,24 @@ def check_other_codes(df: pd.DataFrame, dictionary: Dictionary) -> CheckResult:
         "C08", "other_codes", Severity.WARN,
         "; ".join(problems) + ". These aren't used in the report.",
         "Pass on to Fieldline.",
+    )
+
+
+def check_provisional_mapping(config: BankConfig) -> CheckResult:
+    """No brand mapping in bank_codes.yml is still waiting for sign-off.
+
+    A provisional mapping lets the report build while the account team
+    decides, but every log and the app keep saying so until it's confirmed.
+    """
+    pending = [b for b in config.brands if b.provisional]
+    if not pending:
+        return CheckResult("C20", "provisional_mapping", Severity.PASS,
+                           "Every brand mapping in bank_codes.yml is confirmed.")
+    parts = [f"{b.name} includes codes {', '.join(str(c) for c in b.codes)} on a "
+             f"provisional basis: {b.provisional}" for b in pending]
+    return CheckResult(
+        "C20", "provisional_mapping", Severity.WARN,
+        " ".join(parts) + " Waiting for the account team to confirm.",
+        "Get the decision confirmed, then delete the provisional: line in "
+        "config/bank_codes.yml (and rename the row if asked) and rebuild.",
     )

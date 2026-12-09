@@ -10,7 +10,12 @@ brands:
   - name: Harbourline
     codes: [3]
   - name: Kestrel Mutual
-    codes: [4]
+    codes: [4, 14]
+    provisional: >-
+      Code 14 "Kestrel Bank" is Kestrel Mutual trading under its new name
+      from 1 October 2026 (Fieldline fieldwork notes, October wave). Reported
+      as one continuous series pending account-team confirmation. Recorded
+      2026-12-09.
   - name: Copperfield Bank
     codes: [5]
 

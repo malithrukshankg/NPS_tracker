@@ -9,8 +9,8 @@ import pandas as pd
 from data import BankConfig, Dictionary, Month, month_long
 
 from .base import CheckResult, Severity
-from .codes import (check_label_drift, check_other_codes, check_score_ranges,
-                    check_unmapped_bank_codes)
+from .codes import (check_label_drift, check_other_codes, check_provisional_mapping,
+                    check_score_ranges, check_unmapped_bank_codes)
 from .coverage import (check_brand_presence, check_dont_know_rate, check_interview_dates,
                        check_month_coverage, check_month_sizes)
 from .duplicates import check_conflicting_ids, check_exact_duplicates
@@ -44,6 +44,7 @@ def check_data(
     results.append(dupes)
     results.append(check_conflicting_ids(df, month))
     results.append(check_unmapped_bank_codes(df, meta, config, month))
+    results.append(check_provisional_mapping(config))
     results.extend(check_label_drift(meta, dictionary))
     results += [
         check_score_ranges(df, dictionary, month),

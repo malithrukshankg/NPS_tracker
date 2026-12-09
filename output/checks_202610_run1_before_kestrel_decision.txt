@@ -1,0 +1,68 @@
+Checks for October 2026
+Data file: Corvale Consumer Pulse Oct26.sav
+Run at:    2026-12-09 17:02
+Summary:   13 PASS, 1 FIXED, 2 WARN, 3 FAIL
+Outcome:   BUILD STOPPED: fix the FAIL items below. No workbook was written.
+
+[PASS] C01 required_variables
+    All 15 expected variables are present.
+
+[PASS] C02 report_month_present
+    490 interviews for October 2026.
+
+[FIXED] C03 exact_duplicates
+    40 interviews appeared twice as identical copies (October 2026, interview dates 14 Oct 2026 to 15 Oct 2026). The second copy of each was removed before any figure was calculated. By main bank: Corvale Bank 16, Northgate Bank 10, Harbourline 4, Copperfield Bank 6, other or unlisted codes 4.
+    What to do: Nothing needed to build. Tell Fieldline, and mention it in the technical note.
+
+[PASS] C04 conflicting_ids
+    Every respondent ID appears once.
+
+[FAIL] C05 unmapped_bank_codes
+    Q1 (main bank) has code 14, labelled 'Kestrel Bank' in the file, for 49 people in October 2026. It isn't in our brand list, so these people fall out of every brand row (they're still in Total market). In the same month code 4 (Kestrel Mutual) fell from 51 to 0, which looks like a renamed brand.
+    What to do: Ask the account team whether the new code continues an existing row or is a new bank. Record the decision in config/bank_codes.yml (add the code to that brand's codes, with a provisional: note until confirmed) and rebuild. Don't edit the data file.
+
+[PASS] C20 provisional_mapping
+    Every brand mapping in bank_codes.yml is confirmed.
+
+[WARN] C06 label_drift
+    Code 14 of main_bank is labelled 'Kestrel Bank' in the file but isn't in our data dictionary.
+    What to do: Confirm the change with Fieldline. Update the data dictionary if it is intended.
+
+[PASS] C07 score_ranges
+    Q2 and Q3 hold only allowed codes, with no blanks.
+
+[PASS] C08 other_codes
+    Region, age, gender and product codes match the data dictionary.
+
+[PASS] C09 weights_valid
+    Every interview has a positive weight.
+
+[PASS] C10 weight_totals
+    Each month's weights add up to its interview count (about 450).
+
+[PASS] C11 extreme_weights
+    All weights are between 0.2 and 5.
+
+[PASS] C12 interview_dates
+    Every interview date falls in the month it counts towards.
+
+[PASS] C13 month_coverage
+    No months missing from July 2025 to October 2026.
+
+[PASS] C14 month_sizes
+    Every month has about 450 interviews.
+
+[FAIL] C15 brand_presence
+    Kestrel Mutual had 51 respondents in September 2026 and 0 in October 2026. A bank doesn't lose all its customers in a month. Usually the code changed in the file.
+    What to do: See C05 and C06 and the fieldwork notes. Ask the account team before rebuilding.
+
+[FAIL] C16 trend_pool_complete
+    The 3-month figure for Kestrel Mutual to Oct-26 pools only 2 of 3 months (October 2026 has none). It would print a normal-looking number built from less data, with no * to warn anyone.
+    What to do: Resolve the cause first (usually C05: a code not in bank_codes.yml). Never publish a partial 3-month figure.
+
+[PASS] C17 dont_know_rate
+    'Don't know' at Q2 is 6.0% in October 2026, against 6.1% over the previous three months.
+
+[WARN] C19 history_moved
+    No earlier delivery on record to compare with, so a change to past months would not be noticed this time.
+    What to do: Nothing to do now: this build saves the record the next delivery is compared with. If Fieldline can re-send last month's file, run it first.
