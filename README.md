@@ -55,6 +55,9 @@ streamlit run src/app.py
 Then open http://localhost:8501. Pick a month to see the checks and the
 Summary figures.
 
+Page stuck on grey bars? It's a stale browser cookie:
+[how to fix it](docs/TROUBLESHOOTING.md#the-app-shows-only-grey-placeholder-bars).
+
 ## Running unattended each month
 
 1. Windows Task Scheduler runs a small watcher on the folder Fieldline deliver to.
