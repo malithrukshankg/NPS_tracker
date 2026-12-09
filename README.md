@@ -87,27 +87,22 @@ Without activating, you can call the environment's programs directly:
 | `.venv\Scripts\python.exe src/build_report.py` | `.venv/bin/python src/build_report.py` |
 | `.venv\Scripts\streamlit.exe run src/app.py` | `.venv/bin/streamlit run src/app.py` |
 
-### 3. Add the supplied files
+### 3. The supplied files are already in place
 
-The data and the client files are RFI's, so they're gitignored and not in this
-repo. Copy them from the exercise pack into two folders at the repo root:
+The exercise pack is included in the repo, so there's nothing to copy:
 
 ```
 data/
-    Corvale Consumer Pulse Oct26.sav
+    Corvale Consumer Pulse Oct26.sav                       the survey data
 inputs/
-    data_dictionary.csv
-    Corvale NPS Tracker - TEMPLATE.xlsx
-    Corvale NPS Tracker - Sep 2026 (sent to client).xlsx
-    (the rest of the pack can go here too: brief, spec, emails, notes)
+    data_dictionary.csv                                    used by the build and the app
+    Corvale NPS Tracker - TEMPLATE.xlsx                    used by the build
+    Corvale NPS Tracker - Sep 2026 (sent to client).xlsx   used by the September comparison
+    BRIEF, report_spec, email, fieldwork notes             the rest of the pack, for reference
 ```
 
-- **`data/`**: the newest `.sav` in this folder is used, so next month's
-  file can be dropped in without renaming anything.
-- **`inputs/data_dictionary.csv`**: needed by the build and the app.
-- **`inputs/... TEMPLATE.xlsx`**: needed by the build.
-- **`inputs/... Sep 2026 (sent to client).xlsx`**: needed only for the
-  September comparison and its test.
+The newest `.sav` in `data/` is used, so next month's file can be dropped in
+without renaming anything.
 
 ### 4. Check it works
 
@@ -115,8 +110,7 @@ inputs/
 python -m pytest
 ```
 
-You should see `123 passed`. If the files in step 3 are missing, the tests that
-need the real data are skipped instead of failing.
+You should see `123 passed`.
 
 ## Build the workbook
 
@@ -233,8 +227,8 @@ python src/build_report.py --config path/to/your_copy.yml --out output/try
 |---|---|
 | `Activate.ps1 cannot be loaded because running scripts is disabled` | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or skip activating and call `.venv\Scripts\python.exe` and `.venv\Scripts\streamlit.exe` directly. |
 | `Activate.ps1` opens in Notepad | You're in Command Prompt, not PowerShell. Use `.venv\Scripts\activate.bat`. |
-| `No .sav file found in data` | Copy the `.sav` into `data/` (step 3). |
-| Exit 2, or the app says "Can't load the data" | A file in `inputs/` is missing (step 3), or `config/bank_codes.yml` has a typo. The message names the file. |
+| `No .sav file found in data` | The `.sav` is missing from `data/`. It's in the repo, so check the clone is complete. |
+| Exit 2, or the app says "Can't load the data" | A file in `inputs/` is missing, or `config/bank_codes.yml` has a typo. The message names the file. |
 | The app shows only grey placeholder bars | The page can't reach the server. Try an incognito window or http://127.0.0.1:8501. A privacy or ad-blocking extension is the usual cause. |
 | `ModuleNotFoundError` when running a script | Run commands from the repo root, with the environment activated. |
 | Port 8501 is already in use | Another Streamlit is running. Stop it with Ctrl+C, or run `streamlit run src/app.py --server.port 8502`. |

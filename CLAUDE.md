@@ -20,8 +20,8 @@ All data is synthetic. Build time box: 30–60 minutes.
 Where this file and `inputs/report_spec.md` disagree, **the spec wins** — and
 fix this file.
 
-`data/` and `inputs/` are gitignored: they are RFI's files, not part of the
-deliverable. They are present on disk and should be read normally.
+`data/` and `inputs/` are RFI's files. They are committed to the repo so a
+tester can clone and run with no setup. Read them normally, but don't edit them.
 
 ## What we are building
 
@@ -131,8 +131,8 @@ src/checks/ one module per kind of check; __init__.py re-exports the API
 config/     bank_codes.yml   (Kestrel code 14 mapped, provisional)
 docs/       PLAN.md          (implementation plan, with what changed)
 .streamlit/ config.toml      (usage statistics off)
-data/       supplied .sav            (gitignored)
-inputs/     brief, spec, dictionary, template, Sep workbook, emails (gitignored)
+data/       supplied .sav            (RFI's file, committed)
+inputs/     brief, spec, dictionary, template, Sep workbook, emails (RFI's files, committed)
 output/     generated workbook + check logs, history/, sep_rebuild/, sep_2026_diff.txt
 writing/    reply_to_sam.md  technical_note.md  assumptions.md
 tests/      support.py holds PRE_DECISION_CONFIG (the config before Kestrel)

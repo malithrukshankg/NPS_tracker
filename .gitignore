@@ -5,6 +5,3 @@ venv/
 # Streamlit: keep secrets out, but ship config.toml (turns off usage statistics)
 .streamlit/*
 !.streamlit/config.toml
-# supplied data and client files — not part of the deliverable
-data/
-inputs/
