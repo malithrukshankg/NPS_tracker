@@ -38,3 +38,13 @@ def test_september_trend_sheet(tmp_path):
     assert ws["N5"].value == 24.2  # Corvale, spec-correct
     assert ws["A13"].value.startswith("Weighted NPS")  # template footer kept
     assert all(c.value != "<3m to>" for c in ws[4])  # no placeholder left
+
+
+def test_snapshot_written_only_after_good_build(tmp_path):
+    if not list((ROOT / "data").glob("*.sav")) or not build_report.DEFAULT_TEMPLATE.exists():
+        pytest.skip("data/ or inputs/ not present (gitignored)")
+    assert build_report.main(["--month", "2026-10", "--out", str(tmp_path)]) == 1
+    assert not (tmp_path / "history").exists()
+    # Rebuilding an older month doesn't sign off the October delivery.
+    assert build_report.main(["--month", "2026-09", "--out", str(tmp_path)]) == 0
+    assert not (tmp_path / "history").exists()

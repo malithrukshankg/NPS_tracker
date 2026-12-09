@@ -14,6 +14,7 @@ from .codes import (check_label_drift, check_other_codes, check_score_ranges,
 from .coverage import (check_brand_presence, check_dont_know_rate, check_interview_dates,
                        check_month_coverage, check_month_sizes)
 from .duplicates import check_conflicting_ids, check_exact_duplicates
+from .history import check_history_moved
 from .report import check_trend_pool_complete
 from .structure import check_report_month_present, check_required_variables
 from .weights import check_extreme_weights, check_weight_totals, check_weights_valid
@@ -26,11 +27,12 @@ def check_data(
     config: BankConfig,
     month: Month,
     data_file: Path,
+    history_dir: Path | None = None,
 ) -> tuple[pd.DataFrame, list[CheckResult]]:
     """Run the data checks in order. Returns the cleaned frame and the results.
 
     If a check leaves nothing sensible to check (no columns, no month), the
-    later ones are not run.
+    later ones are not run. C19 runs only when a history folder is given.
     """
     results = [check_required_variables(df, dictionary)]
     if has_failures(results):
@@ -56,6 +58,8 @@ def check_data(
         check_trend_pool_complete(df, config, month),
         check_dont_know_rate(df, month),
     ]
+    if history_dir is not None:
+        results.append(check_history_moved(df, history_dir))
     return df, results
 
 

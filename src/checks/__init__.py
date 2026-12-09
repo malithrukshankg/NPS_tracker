@@ -20,6 +20,7 @@ Where each check lives:
                    C15 brand_presence, C17 dont_know_rate
     report.py      C16 trend_pool_complete (runs with the data checks),
                    C18 arithmetic (runs on the calculated report: check_report)
+    history.py     C19 history_moved, and the snapshots it compares
     runner.py      check_data (the order they run in), has_failures, format_log
 
 Callers use the names re-exported here: `import checks; checks.check_data(...)`.
@@ -39,6 +40,8 @@ from .coverage import (
     check_month_sizes,
 )
 from .duplicates import check_conflicting_ids, check_exact_duplicates
+from .history import (check_history_moved, delivery_month, fingerprint_months, load_baseline,
+                      write_snapshot)
 from .report import check_arithmetic, check_report, check_trend_pool_complete
 from .runner import check_data, format_log, has_failures
 from .structure import check_report_month_present, check_required_variables
@@ -55,4 +58,5 @@ __all__ = [
     "check_interview_dates", "check_month_coverage", "check_month_sizes",
     "check_brand_presence", "check_dont_know_rate",
     "check_trend_pool_complete", "check_arithmetic", "check_report",
+    "check_history_moved", "delivery_month", "fingerprint_months", "load_baseline", "write_snapshot",
 ]

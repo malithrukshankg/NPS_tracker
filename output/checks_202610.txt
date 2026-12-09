@@ -1,7 +1,7 @@
 Checks for October 2026
 Data file: Corvale Consumer Pulse Oct26.sav
-Run at:    2026-12-09 16:54
-Summary:   12 PASS, 1 FIXED, 1 WARN, 3 FAIL
+Run at:    2026-12-09 16:57
+Summary:   12 PASS, 1 FIXED, 2 WARN, 3 FAIL
 Outcome:   BUILD STOPPED: fix the FAIL items below. No workbook was written.
 
 [PASS] C01 required_variables
@@ -59,3 +59,7 @@ Outcome:   BUILD STOPPED: fix the FAIL items below. No workbook was written.
 
 [PASS] C17 dont_know_rate
     'Don't know' at Q2 is 6.0% in October 2026, against 6.1% over the previous three months.
+
+[WARN] C19 history_moved
+    No earlier delivery on record to compare with, so a change to past months would not be noticed this time.
+    What to do: Nothing to do now: this build saves the record the next delivery is compared with. If Fieldline can re-send last month's file, run it first.

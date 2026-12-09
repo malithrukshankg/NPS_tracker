@@ -402,3 +402,50 @@ def test_failed_arithmetic_hides_figures(monkeypatch):
     monkeypatch.setattr(checks, "check_report", lambda *a: [failing])
     run = pipeline.run_month(202609)
     assert run.failed and run.report is None
+
+
+# --- C19 history (step 13) ---
+
+def history_frame(oct_score=9):
+    return frame([(1, 202608, 1, 9), (2, 202609, 1, 9), (3, 202609, 2, 5),
+                  (4, 202610, 1, oct_score)])
+
+
+def test_history_no_baseline_warns(tmp_path):
+    r = checks.check_history_moved(history_frame(), tmp_path)
+    assert r.severity is Severity.WARN and "No earlier delivery" in r.message
+
+
+def test_history_unchanged_passes(tmp_path):
+    sep_delivery = history_frame().query("wave_month <= 202609")
+    checks.write_snapshot(sep_delivery, tmp_path)
+    assert (tmp_path / "202609.json").exists()
+    assert checks.check_history_moved(history_frame(), tmp_path).severity is Severity.PASS
+
+
+def test_history_changed_answer_warns(tmp_path):
+    checks.write_snapshot(history_frame().query("wave_month <= 202609"), tmp_path)
+    moved = history_frame()
+    moved.loc[moved["resp_id"] == 3, "nps_rec"] = 10  # a September answer changed
+    r = checks.check_history_moved(moved, tmp_path)
+    assert r.severity is Severity.WARN
+    assert "September 2026 has changed answers or weights" in r.message
+    assert "August 2026" not in r.message
+
+
+def test_history_row_count_change_warns(tmp_path):
+    checks.write_snapshot(history_frame().query("wave_month <= 202609"), tmp_path)
+    fewer = history_frame().query("resp_id != 3")
+    r = checks.check_history_moved(fewer, tmp_path)
+    assert "September 2026 went from 2 to 1 interviews" in r.message
+
+
+def test_history_ignores_same_delivery_snapshot(tmp_path):
+    checks.write_snapshot(history_frame(), tmp_path)  # 202610.json: this delivery
+    r = checks.check_history_moved(history_frame(oct_score=0), tmp_path)
+    assert "No earlier delivery" in r.message
+
+
+def test_fingerprint_ignores_row_order():
+    df = history_frame()
+    assert checks.fingerprint_months(df) == checks.fingerprint_months(df.iloc[::-1])

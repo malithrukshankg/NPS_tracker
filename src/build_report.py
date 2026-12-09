@@ -95,7 +95,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if not args.template.exists():
             raise FileNotFoundError(f"Not found: {args.template}")
-        run = pipeline.run_month(args.month, args.data, config_path=args.config)
+        run = pipeline.run_month(args.month, args.data, config_path=args.config,
+                                 history_dir=args.out / "history")
     except (FileNotFoundError, ValueError) as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 2
@@ -117,6 +118,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     print(f"Wrote {write_workbook(run.report, args.template, workbook)}")
+    # The record the next delivery is compared with. Saved only when this
+    # delivery's own (latest) month builds cleanly: rebuilding an older month
+    # from it doesn't sign the delivery off.
+    if run.month == checks.delivery_month(run.clean_df):
+        print(f"History: {checks.write_snapshot(run.clean_df, args.out / 'history')}")
     return 0
 
 

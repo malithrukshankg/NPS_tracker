@@ -1,7 +1,7 @@
 Checks for September 2026
 Data file: Corvale Consumer Pulse Oct26.sav
-Run at:    2026-12-09 16:54
-Summary:   15 PASS, 1 FIXED, 2 WARN, 0 FAIL
+Run at:    2026-12-09 16:58
+Summary:   15 PASS, 1 FIXED, 3 WARN, 0 FAIL
 Outcome:   OK TO BUILD.
 
 [PASS] C01 required_variables
@@ -57,6 +57,10 @@ Outcome:   OK TO BUILD.
 
 [PASS] C17 dont_know_rate
     'Don't know' at Q2 is 8.0% in September 2026, against 5.6% over the previous three months.
+
+[WARN] C19 history_moved
+    No earlier delivery on record to compare with, so a change to past months would not be noticed this time.
+    What to do: Nothing to do now: this build saves the record the next delivery is compared with. If Fieldline can re-send last month's file, run it first.
 
 [PASS] C18 arithmetic
     The printed figures add up, and '*' appears exactly where the base is under 30.

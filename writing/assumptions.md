@@ -131,6 +131,20 @@ question I would have asked in the real job.
     *Would ask:* if a small brand ever genuinely has an empty month, should
     its trend cell be blank or starred?
 
+18. **Past months changing between deliveries (C19, WARN).** Each delivery
+    re-sends every month. After a good build, a fingerprint of every month
+    (rows, weight sum, a hash of the rows) is saved to
+    `output/history/<delivery month>.json`. The next delivery is compared with
+    the newest earlier one. A changed past month is a WARN, not a FAIL: the
+    new data may be the correction, but figures already sent would move, and
+    the account team should hear that from us first. The fingerprint is
+    saved only when the delivery's own latest month builds. Rebuilding
+    September from the October file doesn't sign October off. There is no
+    September `.sav` in the pack, so October's run has nothing to compare
+    with and says so.
+    *Would ask Fieldline:* can we have the September delivery, so October's
+    history can be checked rather than taken on trust?
+
 ## Open — needs an account-team decision
 
 4. **Kestrel rebrand.** Reporting Kestrel as one continuous series through the

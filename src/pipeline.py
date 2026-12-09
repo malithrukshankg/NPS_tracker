@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATA_DIR = ROOT / "data"
 DEFAULT_CONFIG = ROOT / "config" / "bank_codes.yml"
 DEFAULT_DICTIONARY = ROOT / "inputs" / "data_dictionary.csv"
+DEFAULT_HISTORY = ROOT / "output" / "history"
 
 
 @dataclass
@@ -39,6 +40,7 @@ def run_month(
     data_path: Path | None = None,
     config_path: Path = DEFAULT_CONFIG,
     dictionary_path: Path = DEFAULT_DICTIONARY,
+    history_dir: Path = DEFAULT_HISTORY,
 ) -> MonthRun:
     """Load, check, and (if nothing failed) calculate the report for `month`.
 
@@ -58,7 +60,8 @@ def run_month(
             raise ValueError(f"{data_path.name} has no months in it.")
         month = months[-1]
 
-    clean_df, results = checks.check_data(df, meta, dictionary, config, month, data_path)
+    clean_df, results = checks.check_data(
+        df, meta, dictionary, config, month, data_path, history_dir)
     report = None
     if not checks.has_failures(results):
         report = calculations.compute_report(clean_df, config, month)
