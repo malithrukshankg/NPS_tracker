@@ -1,0 +1,135 @@
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+import calculations as calc
+import data
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data"
+CONFIG = ROOT / "config" / "bank_codes.yml"
+
+
+@pytest.fixture(scope="module")
+def config():
+    return data.load_bank_config(CONFIG)
+
+
+@pytest.fixture(scope="module")
+def df():
+    if not list(DATA_DIR.glob("*.sav")):
+        pytest.skip("supplied .sav not present (data/ is gitignored)")
+    frame, _ = data.load_sav(data.find_data_file(DATA_DIR))
+    return frame
+
+
+def frame(rows, month=202609):
+    """rows: (main_bank, nps_rec, sat_overall, weight)."""
+    return pd.DataFrame(
+        rows, columns=["main_bank", "nps_rec", "sat_overall", "weight"]
+    ).assign(wave_month=month)
+
+
+# --- real data: September 2026, spec-correct (CLAUDE.md finding 3) ---------
+
+def test_corvale_september_matches_spec(df, config):
+    rows = {r.label: r for r in calc.compute_summary(df, config, 202609)}
+    shown = rows["Corvale Bank"].display()
+    assert shown["Base (n)"] == 111
+    assert shown["Promoters %"] == 45.9
+    assert shown["Passives %"] == 29.4
+    assert shown["Detractors %"] == 24.7
+    assert shown["NPS"] == 21.1
+    assert shown["Satisfied %"] == 69.7
+
+
+def test_september_total_excludes_dont_know(df, config):
+    rows = {r.label: r for r in calc.compute_summary(df, config, 202609)}
+    # The shipped report used 450, i.e. kept don't-knows in the base.
+    assert rows[calc.TOTAL_LABEL].nps.base < 450
+
+
+def test_summary_rows_in_report_order(df, config):
+    labels = [r.label for r in calc.compute_summary(df, config, 202609)]
+    assert labels == [b.name for b in config.brands] + [calc.TOTAL_LABEL]
+
+
+def test_first_month_has_blank_change(df, config):
+    rows = calc.compute_summary(df, config, 202507)
+    assert all(r.display()["Change vs previous month"] is None for r in rows)
+
+
+# --- synthetic frames ------------------------------------------------------
+
+def test_dont_know_left_out_of_base_and_figures():
+    r = calc.nps(frame([(1, 10, 4, 1.0), (1, 0, 4, 1.0), (1, 99, 4, 1.0)]))
+    assert r.base == 2
+    assert (r.promoters, r.passives, r.detractors, r.nps) == (50.0, 0.0, 50.0, 0.0)
+
+
+def test_satisfied_leaves_out_dont_know():
+    r = calc.satisfied(frame([(1, 5, 5, 1.0), (1, 5, 1, 1.0), (1, 5, 99, 1.0)]))
+    assert (r.base, r.satisfied) == (2, 50.0)
+
+
+def test_weighting_changes_the_percentages():
+    r = calc.nps(frame([(1, 10, 4, 3.0), (1, 0, 4, 1.0)]))
+    assert r.base == 2  # base stays unweighted
+    assert (r.promoters, r.detractors) == (75.0, 25.0)
+
+
+def test_bands_cover_every_score():
+    r = calc.nps(frame([(1, s, 4, 1.0) for s in range(11)]))
+    assert r.promoters + r.passives + r.detractors == pytest.approx(100)
+    assert r.passives == pytest.approx(200 / 11)
+
+
+@pytest.mark.parametrize("base, expected", [(29, "*"), (30, 33.3)])
+def test_suppression_at_30(base, expected):
+    assert calc.show(100 / 3, base) == expected
+
+
+def test_empty_row_is_suppressed_not_an_error():
+    r = calc.nps(frame([]))
+    assert r.base == 0
+    assert calc.show(r.nps, r.base) == "*"
+
+
+@pytest.mark.parametrize("x, expected", [
+    (0.05, 0.1), (-0.05, -0.1), (0.25, 0.3), (2.675, 2.7), (21.14, 21.1),
+])
+def test_round_half_away_from_zero(x, expected):
+    assert calc.round1(x) == expected
+
+
+def test_total_market_includes_unmapped_codes(config):
+    df = frame([(1, 10, 4, 1.0), (14, 0, 4, 1.0), (97, 8, 4, 1.0)])
+    masks = calc.row_masks(df, config)
+    assert masks[calc.TOTAL_LABEL].sum() == 3
+    assert sum(masks[b.name].sum() for b in config.brands) == 1
+
+
+def _row(n_this, n_prev):
+    this = calc.NpsResult(n_this, 50.0, 30.0, 20.0)
+    prev = calc.NpsResult(n_prev, 40.0, 30.0, 30.0)
+    return calc.SummaryRow("X", this, calc.SatResult(n_this, 60.0), prev)
+
+
+def test_change_uses_unrounded_nps():
+    assert _row(100, 100).display()["Change vs previous month"] == 20.0
+
+
+@pytest.mark.parametrize("n_this, n_prev", [(29, 100), (100, 29)])
+def test_change_suppressed_if_either_base_small(n_this, n_prev):
+    assert _row(n_this, n_prev).display()["Change vs previous month"] == "*"
+
+
+def test_compute_summary_change_against_previous_month(config):
+    sep = frame([(1, 10, 4, 1.0)] * 30 + [(1, 0, 4, 1.0)] * 30, month=202609)
+    oct_ = frame([(1, 10, 4, 1.0)] * 45 + [(1, 0, 4, 1.0)] * 15, month=202610)
+    rows = calc.compute_summary(pd.concat([sep, oct_]), config, 202610)
+    corvale = rows[0].display()
+    assert corvale["NPS"] == 50.0
+    assert corvale["Change vs previous month"] == 50.0
+    assert rows[1].display()["Change vs previous month"] == "*"  # Northgate: empty

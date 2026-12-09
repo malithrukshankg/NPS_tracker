@@ -42,6 +42,28 @@ question I would have asked in the real job.
    *Would ask:* will the brand set ever change (a sixth competitor added, or
    one dropped)? If so, the template layout has to change too.
 
+8. **Rounding: half away from zero, to 1 dp, only on the printed figure.**
+   NPS and Change are calculated from unrounded percentages, so a printed
+   NPS can differ from printed Promoters minus printed Detractors by 0.1.
+   Python's `round()` rounds half to even (0.25 → 0.2), which an analyst
+   checking in Excel would not expect, so the code rounds the way Excel does.
+   *Would ask:* should NPS be Promoters minus Detractors after rounding, so
+   the printed columns always subtract exactly?
+
+9. **Total market is every respondent with a valid score, whatever their
+   `main_bank` code**, a code missing from `bank_codes.yml` included. The spec
+   says "Everyone, including Other". So in October the 51 code-14 people are
+   in Total market while dropping out of the Kestrel row. The checks, not the
+   calculation, are what stop the build.
+
+10. **Change vs previous month** is `*` if either month's base is under 30,
+    and blank if the previous month is not in the file (only July 2025). It
+    is always measured against the previous month recalculated from this
+    file, so October is compared with the spec-correct 21.1, never with the
+    13.3 already published.
+    *Would ask:* until September is reissued, should the client-facing change
+    figure carry a note that the earlier figure was restated?
+
 ## Open — needs an account-team decision
 
 4. **Kestrel rebrand.** Reporting Kestrel as one continuous series through the
