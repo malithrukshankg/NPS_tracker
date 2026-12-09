@@ -178,6 +178,14 @@ question I would have asked in the real job.
    cannot be diffed. Only the correct October figures can be stated, not where
    the manual draft went wrong.
 
+21. **How far back the don't-know error goes.** Only the September workbook
+    is in the pack. Its Trend sheet is wrong in all 78 cells, going back to
+    "3m to Sep-25", so the hand build used the same method throughout that
+    workbook. Whether earlier monthly reports went to the client with the
+    same error can't be checked from here.
+    *Would ask the account team:* can we have the earlier reports as sent,
+    to diff them the same way (`src/diff_workbook.py`)?
+
 ## Did not get to
 
 (fill in before sending)
