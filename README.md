@@ -33,13 +33,18 @@ without running anything. See [What to look at](#what-to-look-at).
 
 ### 2. Create an environment and install
 
-Windows (PowerShell):
+Windows:
 
 ```powershell
 py -3 -m venv .venv
-.venv\Scripts\Activate.ps1
+.venv\Scripts\Activate.ps1      # PowerShell
 pip install -r requirements.txt
 ```
+
+The activate command depends on the terminal. In Command Prompt use
+`.venv\Scripts\activate.bat`; in Git Bash use `source .venv/Scripts/activate`.
+Running `Activate.ps1` from Command Prompt opens it in Notepad instead of
+running it. Once activated, the prompt starts with `(.venv)`.
 
 macOS / Linux:
 
@@ -189,6 +194,7 @@ python src/build_report.py --config path/to/your_copy.yml --out output/try
 | Problem | Fix |
 |---|---|
 | `Activate.ps1 cannot be loaded because running scripts is disabled` | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or skip activating and call `.venv\Scripts\python.exe` and `.venv\Scripts\streamlit.exe` directly. |
+| `Activate.ps1` opens in Notepad | You're in Command Prompt, not PowerShell. Use `.venv\Scripts\activate.bat`. |
 | `No .sav file found in data` | Copy the `.sav` into `data/` (step 3). |
 | Exit 2, or the app says "Can't load the data" | A file in `inputs/` is missing (step 3), or `config/bank_codes.yml` has a typo. The message names the file. |
 | The app shows only grey placeholder bars | The page can't reach the server. Try an incognito window or http://127.0.0.1:8501. A privacy or ad-blocking extension is the usual cause. |
