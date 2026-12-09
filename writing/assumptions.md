@@ -38,7 +38,6 @@ decided and can be revisited.
 | # | The issue | What I would ask | What I assumed meanwhile |
 |---|---|---|---|
 | 1 | The spec defines Base as an unweighted count but states percentages are weighted, so "a share of the base" has two readings. | Confirm that weighted percentages are a share of the summed weights of the people in the base. | Share of summed weights. The only reading where Promoters, Passives and Detractors total 100, which the September workbook confirms. |
-| 8 | Rounding at the end means a printed NPS can differ by 0.1 from printed Promoters minus printed Detractors, so a client checking the arithmetic finds it off. | Should printed NPS always equal printed Promoters minus printed Detractors exactly? | Calculated from unrounded percentages and rounded once at the end, which is more accurate but not always internally consistent. |
 | 7 | The template has exactly five brand rows, so the reported brand set is baked into the layout. | Will the set of reported brands ever change — a sixth competitor added, or one dropped? | `bank_codes.yml` must list exactly five brands, and a bad edit stops the run. A change to the brand set means a change to the template. |
 | 17 | A brand with respondents in two of a period's three months pools a base over 30 and prints a normal-looking figure built from incomplete data. | If a small brand ever genuinely has an empty month, should its trend cell be blank or starred? | Partial periods fail the build (C16) rather than print. No brand in this file comes close — the smallest month is 31. |
 
@@ -57,37 +56,6 @@ decided and can be revisited.
    prints only the NPS base and does not say which base drives suppression.
    No effect on October's output: checked every bank-month in the file.
    *Would ask:* should the Satisfied base be shown, and suppress independently?
-
-8. **Rounding: half away from zero, to 1 dp, only on the printed figure.**
-   NPS and Change are calculated from unrounded percentages, so a printed
-   NPS can differ from printed Promoters minus printed Detractors by 0.1.
-   Python's `round()` rounds half to even (0.25 → 0.2), which an analyst
-   checking in Excel would not expect, so the code rounds the way Excel does.
-   *Would ask:* should NPS be Promoters minus Detractors after rounding, so
-   the printed columns always subtract exactly?
-
-9. **Total market is every respondent with a valid score, whatever their
-   `main_bank` code**, a code missing from `bank_codes.yml` included. The spec
-   says "Everyone, including Other". So in October the 51 code-14 people are
-   in Total market while dropping out of the Kestrel row. The checks, not the
-   calculation, are what stop the build.
-
-10. **Change vs previous month** is `*` if either month's base is under 30,
-    and blank if the previous month is not in the file (only July 2025). It
-    is always measured against the previous month recalculated from this
-    file, so October is compared with the spec-correct 21.1, never with the
-    13.3 already published.
-    *Would ask:* until September is reissued, should the client-facing change
-    figure carry a note that the earlier figure was restated?
-
-16. **Trend: suppression and short history.** Each Trend cell suppresses on
-    its pooled 3-month base, the people it is actually calculated from. A
-    period whose three months are not all in the file is left blank rather
-    than calculated from fewer months. The file starts in July 2025, so a full
-    13-period trend exists only for report months September and October 2026.
-    Earlier months still build, with blank leading cells.
-    *Would ask:* should a blank period carry a note, or would the client
-    rather see a shorter trend?
 
 ## Reading the data
 
