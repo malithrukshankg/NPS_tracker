@@ -1,0 +1,26 @@
+Checks for September 2026
+Data file: Corvale Consumer Pulse Oct26.sav
+Run at:    2026-12-09 16:30
+Summary:   3 PASS, 1 FIXED, 2 WARN, 0 FAIL
+Outcome:   OK TO BUILD.
+
+[PASS] C01 required_variables
+    All 15 expected variables are present.
+
+[PASS] C02 report_month_present
+    450 interviews for September 2026.
+
+[FIXED] C03 exact_duplicates
+    40 interviews appeared twice as identical copies (October 2026, interview dates 14 Oct 2026 to 15 Oct 2026). The second copy of each was removed before any figure was calculated. By main bank: Corvale Bank 16, Northgate Bank 10, Harbourline 4, Copperfield Bank 6, other or unlisted codes 4.
+    What to do: Nothing needed to build. Tell Fieldline, and mention it in the technical note.
+
+[PASS] C04 conflicting_ids
+    Every respondent ID appears once.
+
+[WARN] C05 unmapped_bank_codes
+    Q1 (main bank) has code 14, labelled 'Kestrel Bank' in the file, for 49 people in October 2026. It isn't in our brand list, so these people fall out of every brand row (they're still in Total market). In the same month code 4 (Kestrel Mutual) fell from 51 to 0, which looks like a renamed brand.
+    What to do: Ask the account team whether the new code continues an existing row or is a new bank. Record the decision in config/bank_codes.yml (add the code to that brand's codes, with a provisional: note until confirmed) and rebuild. Don't edit the data file.
+
+[WARN] C06 label_drift
+    Code 14 of main_bank is labelled 'Kestrel Bank' in the file but isn't in our data dictionary.
+    What to do: Confirm the change with Fieldline. Update the data dictionary if it is intended.

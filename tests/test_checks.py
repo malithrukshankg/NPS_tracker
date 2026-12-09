@@ -116,3 +116,65 @@ def test_october_duplicates_fixed(october):
     assert c03.severity is Severity.FIXED
     assert c03.message.startswith("40 interviews") and "Corvale Bank 16" in c03.message
     assert (october.clean_df["wave_month"] == 202610).sum() == 450
+
+
+# --- C05 / C06 (step 7) ---
+
+from types import SimpleNamespace
+
+META = SimpleNamespace(
+    variable_value_labels={"main_bank": {1.0: "Corvale Bank", 4.0: "Kestrel Mutual",
+                                         14.0: "Kestrel Bank"}},
+    column_names_to_labels={},
+)
+
+
+def test_known_codes_pass():
+    df = frame([(1, 202610, 1, 9), (2, 202610, 97, 9)])
+    assert checks.check_unmapped_bank_codes(df, META, CONFIG, 202610).severity is Severity.PASS
+
+
+def test_new_code_fails_and_spots_the_rename():
+    df = frame([(1, 202609, 4, 9), (2, 202610, 14, 9), (3, 202610, 1, 9)])
+    r = checks.check_unmapped_bank_codes(df, META, CONFIG, 202610)
+    assert r.severity is Severity.FAIL
+    assert "code 14, labelled 'Kestrel Bank'" in r.message
+    assert "code 4 (Kestrel Mutual) fell from 1 to 0" in r.message
+    assert "bank_codes.yml" in r.action
+
+
+def test_new_code_outside_window_warns():
+    df = frame([(1, 202301, 14, 9), (2, 202610, 1, 9)])
+    assert checks.check_unmapped_bank_codes(df, META, CONFIG, 202610).severity is Severity.WARN
+
+
+def test_label_drift():
+    dictionary = data.Dictionary(
+        variable_labels={"main_bank": "Q1", "nps_rec": "Q2", "sat_overall": "Q3"},
+        codes={"main_bank": {1: "Corvale Bank", 4: "Kestrel Mutual"}},
+    )
+    meta = SimpleNamespace(
+        variable_value_labels={"main_bank": {1.0: "Corvale", 4.0: "Kestrel Mutual"}},
+        column_names_to_labels={"main_bank": "Q1", "nps_rec": "Q2", "sat_overall": "Q3 new"},
+    )
+    results = checks.check_label_drift(meta, dictionary)
+    assert all(r.severity is Severity.WARN for r in results)
+    messages = " ".join(r.message for r in results)
+    assert "'Corvale' in the file but 'Corvale Bank'" in messages
+    assert "wording of sat_overall" in messages
+    assert len(results) == 2
+
+
+def test_october_fails_on_kestrel(october):
+    assert october.failed and october.report is None
+    c05 = next(r for r in october.checks if r.check_id == "C05")
+    assert c05.severity is Severity.FAIL
+    assert "'Kestrel Bank'" in c05.message and "49 people in October 2026" in c05.message
+    assert "code 4 (Kestrel Mutual) fell from 51 to 0" in c05.message
+
+
+def test_september_still_builds():
+    if not list((ROOT / "data").glob("*.sav")) or not pipeline.DEFAULT_DICTIONARY.exists():
+        pytest.skip("data/ or inputs/ not present (gitignored)")
+    run = pipeline.run_month(202609)
+    assert not run.failed and run.report is not None

@@ -1,8 +1,8 @@
 Checks for October 2026
 Data file: Corvale Consumer Pulse Oct26.sav
-Run at:    2026-12-09 16:25
-Summary:   3 PASS, 1 FIXED, 0 WARN, 0 FAIL
-Outcome:   OK TO BUILD.
+Run at:    2026-12-09 16:30
+Summary:   3 PASS, 1 FIXED, 1 WARN, 1 FAIL
+Outcome:   BUILD STOPPED: fix the FAIL items below. No workbook was written.
 
 [PASS] C01 required_variables
     All 15 expected variables are present.
@@ -16,3 +16,11 @@ Outcome:   OK TO BUILD.
 
 [PASS] C04 conflicting_ids
     Every respondent ID appears once.
+
+[FAIL] C05 unmapped_bank_codes
+    Q1 (main bank) has code 14, labelled 'Kestrel Bank' in the file, for 49 people in October 2026. It isn't in our brand list, so these people fall out of every brand row (they're still in Total market). In the same month code 4 (Kestrel Mutual) fell from 51 to 0, which looks like a renamed brand.
+    What to do: Ask the account team whether the new code continues an existing row or is a new bank. Record the decision in config/bank_codes.yml (add the code to that brand's codes, with a provisional: note until confirmed) and rebuild. Don't edit the data file.
+
+[WARN] C06 label_drift
+    Code 14 of main_bank is labelled 'Kestrel Bank' in the file but isn't in our data dictionary.
+    What to do: Confirm the change with Fieldline. Update the data dictionary if it is intended.
