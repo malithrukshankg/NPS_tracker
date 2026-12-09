@@ -333,3 +333,72 @@ def test_october_fails_brand_presence_for_kestrel(october):
     assert "Kestrel Mutual had 51 respondents in September 2026 and 0" in c15.message
     by_id = {r.check_id: r.severity for r in october.checks}
     assert all(by_id[c] is Severity.PASS for c in ("C13", "C14", "C17"))
+
+
+# --- C16 / C18 (step 12) ---
+
+import dataclasses
+
+import calculations as calc
+
+
+def test_trend_pool_complete_pass():
+    df = frame([(i, m, 1, 9) for i, m in enumerate([202608, 202609, 202610])])
+    assert checks.check_trend_pool_complete(df, CONFIG, 202610).severity is Severity.PASS
+
+
+def test_trend_pool_partial_fails():
+    # Kestrel present Aug and Sep, gone in Oct (moved to an unlisted code).
+    df = frame([(1, 202608, 4, 9), (2, 202609, 4, 9), (3, 202610, 14, 9)])
+    r = checks.check_trend_pool_complete(df, CONFIG, 202610)
+    assert r.severity is Severity.FAIL
+    assert "Kestrel Mutual to Oct-26 pools only 2 of 3 months (October 2026 has none)" in r.message
+
+
+def test_october_fails_trend_pool_for_kestrel(october):
+    c16 = next(r for r in october.checks if r.check_id == "C16")
+    assert c16.severity is Severity.FAIL
+    assert "Kestrel Mutual to Oct-26 pools only 2 of 3 months" in c16.message
+    assert "Kestrel Mutual to Nov-26" not in c16.message  # only periods in this report
+
+
+@pytest.fixture(scope="module")
+def september():
+    if not list((ROOT / "data").glob("*.sav")) or not pipeline.DEFAULT_DICTIONARY.exists():
+        pytest.skip("data/ or inputs/ not present (gitignored)")
+    return pipeline.run_month(202609)
+
+
+def test_september_arithmetic_passes(september):
+    c18 = next(r for r in september.checks if r.check_id == "C18")
+    assert c18.severity is Severity.PASS
+
+
+def test_corrupted_report_fails_arithmetic(september):
+    report = september.report
+    row = report.summary[0]
+    bad = dataclasses.replace(row, nps=dataclasses.replace(row.nps, passives=row.nps.passives + 1))
+    corrupted = dataclasses.replace(report, summary=(bad,) + report.summary[1:])
+    r = checks.check_arithmetic(corrupted, september.clean_df, CONFIG)
+    assert r.severity is Severity.FAIL
+    assert "Corvale Bank: Promoters + Passives + Detractors = 101.0" in r.message
+    assert "fault in the report code" in r.message
+
+
+def test_bases_not_adding_up_fails_arithmetic(september):
+    report = september.report
+    row = report.summary[0]
+    small = dataclasses.replace(row, nps=dataclasses.replace(row.nps, base=29))
+    corrupted = dataclasses.replace(report, summary=(small,) + report.summary[1:])
+    r = checks.check_arithmetic(corrupted, september.clean_df, CONFIG)
+    assert r.severity is Severity.FAIL
+    assert "don't add up to the Total market base" in r.message
+
+
+def test_failed_arithmetic_hides_figures(monkeypatch):
+    if not list((ROOT / "data").glob("*.sav")) or not pipeline.DEFAULT_DICTIONARY.exists():
+        pytest.skip("data/ or inputs/ not present (gitignored)")
+    failing = checks.CheckResult("C18", "arithmetic", Severity.FAIL, "boom", "fix")
+    monkeypatch.setattr(checks, "check_report", lambda *a: [failing])
+    run = pipeline.run_month(202609)
+    assert run.failed and run.report is None

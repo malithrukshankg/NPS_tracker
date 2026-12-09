@@ -117,6 +117,20 @@ question I would have asked in the real job.
     *Would ask:* should a blank period carry a note, or would the client
     rather see a shorter trend?
 
+17. **Partial trend periods fail the build (C16).** If a brand has
+    respondents in some of a period's three months but none in another, the
+    build stops, even though the pooled base is over 30 and nothing would be
+    starred. In October, Kestrel's `3m to Oct-26` would print -0.6 on a base
+    of 98, built from August and September only. C16 reads only the input
+    data, so it runs with the data checks rather than after the report is
+    calculated. That way it shows up in October's log alongside C05 and C15.
+    The cost: a genuinely small bank with an empty month would also fail. No
+    brand here has come near that (smallest month: 31).
+    C18 checks the report's own arithmetic after calculation. If it fails,
+    the figures are withheld like any other FAIL.
+    *Would ask:* if a small brand ever genuinely has an empty month, should
+    its trend cell be blank or starred?
+
 ## Open — needs an account-team decision
 
 4. **Kestrel rebrand.** Reporting Kestrel as one continuous series through the

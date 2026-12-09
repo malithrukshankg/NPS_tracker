@@ -59,6 +59,10 @@ def run_month(
         month = months[-1]
 
     clean_df, results = checks.check_data(df, meta, dictionary, config, month, data_path)
-    report = None if checks.has_failures(results) else calculations.compute_report(
-        clean_df, config, month)
+    report = None
+    if not checks.has_failures(results):
+        report = calculations.compute_report(clean_df, config, month)
+        results += checks.check_report(report, clean_df, config)
+        if checks.has_failures(results):
+            report = None  # never show figures that failed their own arithmetic
     return MonthRun(month, data_path, results, report, clean_df)

@@ -14,6 +14,7 @@ from .codes import (check_label_drift, check_other_codes, check_score_ranges,
 from .coverage import (check_brand_presence, check_dont_know_rate, check_interview_dates,
                        check_month_coverage, check_month_sizes)
 from .duplicates import check_conflicting_ids, check_exact_duplicates
+from .report import check_trend_pool_complete
 from .structure import check_report_month_present, check_required_variables
 from .weights import check_extreme_weights, check_weight_totals, check_weights_valid
 
@@ -52,6 +53,7 @@ def check_data(
         check_month_coverage(df, month),
         check_month_sizes(df),
         check_brand_presence(df, config, month),
+        check_trend_pool_complete(df, config, month),
         check_dont_know_rate(df, month),
     ]
     return df, results

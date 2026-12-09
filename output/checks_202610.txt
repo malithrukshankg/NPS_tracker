@@ -1,7 +1,7 @@
 Checks for October 2026
 Data file: Corvale Consumer Pulse Oct26.sav
-Run at:    2026-12-09 16:45
-Summary:   12 PASS, 1 FIXED, 1 WARN, 2 FAIL
+Run at:    2026-12-09 16:54
+Summary:   12 PASS, 1 FIXED, 1 WARN, 3 FAIL
 Outcome:   BUILD STOPPED: fix the FAIL items below. No workbook was written.
 
 [PASS] C01 required_variables
@@ -52,6 +52,10 @@ Outcome:   BUILD STOPPED: fix the FAIL items below. No workbook was written.
 [FAIL] C15 brand_presence
     Kestrel Mutual had 51 respondents in September 2026 and 0 in October 2026. A bank doesn't lose all its customers in a month. Usually the code changed in the file.
     What to do: See C05 and C06 and the fieldwork notes. Ask the account team before rebuilding.
+
+[FAIL] C16 trend_pool_complete
+    The 3-month figure for Kestrel Mutual to Oct-26 pools only 2 of 3 months (October 2026 has none). It would print a normal-looking number built from less data, with no * to warn anyone.
+    What to do: Resolve the cause first (usually C05: a code not in bank_codes.yml). Never publish a partial 3-month figure.
 
 [PASS] C17 dont_know_rate
     'Don't know' at Q2 is 6.0% in October 2026, against 6.1% over the previous three months.
