@@ -82,10 +82,10 @@ folder. Paths are written with `/`, which works in all of them.
 
 Without activating, you can call the environment's programs directly:
 
-| PowerShell or Command Prompt | macOS / Linux |
-|---|---|
-| `.venv\Scripts\python.exe src/build_report.py` | `.venv/bin/python src/build_report.py` |
-| `.venv\Scripts\streamlit.exe run src/app.py` | `.venv/bin/streamlit run src/app.py` |
+| What it does | PowerShell or Command Prompt | macOS / Linux |
+|---|---|---|
+| Runs every check, then builds the Excel workbook and check log for the latest month into `output/` ([Build the workbook](#build-the-workbook)) | `.venv\Scripts\python.exe src/build_report.py` | `.venv/bin/python src/build_report.py` |
+| Starts the Streamlit app at http://localhost:8501: pick a month, see the checks and the Summary figures ([Run the app](#run-the-app)) | `.venv\Scripts\streamlit.exe run src/app.py` | `.venv/bin/streamlit run src/app.py` |
 
 ### 3. The supplied files are already in place
 
