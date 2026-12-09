@@ -193,4 +193,21 @@ question I would have asked in the real job.
 
 ## Did not get to
 
-(fill in before sending)
+The same list is in the README. Each item says what's missing, and what
+would close it.
+
+- **Kestrel confirmation.** It's mapped provisionally (#19). Closes when Sam
+  answers and someone deletes the `provisional:` line, or renames the row.
+- **A history baseline before October.** There's no September `.sav`, so C19
+  can only say "nothing to compare with" (#18). Closes when Fieldline
+  re-sends September and it's run first.
+- **Diffs of earlier sent reports.** Only September's is in the pack (#21).
+  `src/diff_workbook.py` is ready for the others.
+- **Showing the Satisfied % base.** It suppresses on its own base (#2), but
+  the template has no column for it.
+- **Updating the data dictionary for code 14.** It's RFI's file, so C06
+  keeps warning until its owner adds the code.
+- **Validating check thresholds with Fieldline** (#14, #15).
+- **Excel number formats.** Values are right, but 24.0 displays as 24.
+- **CI, a real scheduler and email alerting.** Only the README's plan exists.
+- **A Trend view in the app.** The brief asks for Summary only.

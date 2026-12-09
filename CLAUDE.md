@@ -124,12 +124,17 @@ you did not get to than a polished result that took an afternoon."*
 
 ```
 src/        data.py  calculations.py  pipeline.py  build_report.py  app.py
+            diff_workbook.py  (sent vs rebuilt workbook, cell by cell)
 src/checks/ one module per kind of check; __init__.py re-exports the API
-            (base, structure, duplicates, codes, weights, coverage, runner)
-config/     bank_codes.yml
+            (base, structure, duplicates, codes, weights, coverage,
+             report, history, runner)
+config/     bank_codes.yml   (Kestrel code 14 mapped, provisional)
+docs/       PLAN.md          (implementation plan, with what changed)
+.streamlit/ config.toml      (usage statistics off)
 data/       supplied .sav            (gitignored)
 inputs/     brief, spec, dictionary, template, Sep workbook, emails (gitignored)
-output/     generated workbook + check logs
+output/     generated workbook + check logs, history/, sep_rebuild/, sep_2026_diff.txt
 writing/    reply_to_sam.md  technical_note.md  assumptions.md
-tests/
+tests/      support.py holds PRE_DECISION_CONFIG (the config before Kestrel)
+README.md   setup, commands, unattended run, AI tools, did not get to
 ```
