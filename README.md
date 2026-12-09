@@ -60,13 +60,18 @@ Page stuck on grey bars? It's a stale browser cookie:
 
 ## Running unattended each month
 
-1. Windows Task Scheduler runs a small watcher on the folder Fieldline deliver to.
-2. When a new `.sav` lands, it copies it to `data/` and runs `python src/build_report.py`. With no `--month`, this builds the latest month.
-3. Exit 1 or 2: email the check log to the reporting team. Nothing goes to the client.
-4. Exit 0: copy the workbook and log to a review folder for analyst sign-off before sending.
-5. A WARN in the log, such as C19 for past months changing, goes in that email too.
-6. `output/history/` persists between runs, because it's the baseline for C19.
-7. Changes to `config/bank_codes.yml` go through a reviewed commit, so every mapping decision has an audit trail.
+1. A scheduled job on the Windows server watches the folder the supplier
+   delivers to.
+2. When a new data file arrives, the job copies it in and runs the build. The
+   month is read from the data, not from today's date.
+3. Checks run first. If any fail, no report is produced and the reporting team
+   is emailed the log — nothing reaches the client.
+4. If they pass, the workbook and its log go to a review folder and the team
+   is emailed to say it is ready for sign-off, with any warnings in that email.
+5. Each run archives the delivered file and the figures produced, so any month
+   already sent can be reproduced and the next run can tell whether earlier
+   months have changed.
+6. Re-running a month is safe and overwrites its output.
 
 ## AI tools used
 
