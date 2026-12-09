@@ -86,7 +86,7 @@ def main() -> None:
 
     # Checks first, before any figure.
     counts = {s: sum(r.severity is s for r in run.checks) for s in checks.Severity}
-    st.subheader("Checks")
+    st.subheader(f"Checks for {data.month_long(run.month)}")
     st.caption(f"{run.data_file.name}: " + ", ".join(
         f"{counts[s]} {s.value}" for s in checks.Severity))
     picked = st.dataframe(checks_table(run.checks), hide_index=True, key="checks",

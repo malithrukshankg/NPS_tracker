@@ -27,6 +27,7 @@ def test_app_shows_october_figures_matching_the_workbook(tmp_path):
     assert not at.error
     checks_df, summary = at.dataframe[0].value, at.dataframe[1].value
     assert "C20 provisional_mapping" in set(checks_df["Check"])
+    assert at.subheader[0].value == "Checks for October 2026"
     assert at.subheader[1].value == "Data month: October 2026"
 
     # Same figures as the workbook, cell for cell.
@@ -59,4 +60,5 @@ def test_september_still_viewable(tmp_path):
     at = run_app()
     at.selectbox[0].set_value(202609).run()
     assert not at.error
+    assert at.subheader[0].value == "Checks for September 2026"
     assert at.dataframe[1].value.loc["Corvale Bank", "NPS"] == 21.1
