@@ -55,6 +55,17 @@ def checks_table(results: list[checks.CheckResult]) -> pd.DataFrame:
     )
 
 
+def show_description(result: checks.CheckResult) -> None:
+    d = checks.describe(result.check_id)
+    if d is None:
+        st.info(f"**{result.check_id} {result.name}**: no description recorded.")
+        return
+    st.info(f"**{result.check_id} {result.name}**\n\n"
+            f"**Looks for:** {d.looks_for}\n\n"
+            f"**Why it matters:** {d.why}\n\n"
+            f"**Scope:** {d.scope}")
+
+
 def main() -> None:
     st.set_page_config(page_title="Corvale Brand NPS Tracker")
     st.title("Corvale Bank - Brand NPS Tracker")
@@ -78,7 +89,15 @@ def main() -> None:
     st.subheader("Checks")
     st.caption(f"{run.data_file.name}: " + ", ".join(
         f"{counts[s]} {s.value}" for s in checks.Severity))
-    st.dataframe(checks_table(run.checks), hide_index=True)
+    picked = st.dataframe(checks_table(run.checks), hide_index=True, key="checks",
+                          on_select="rerun", selection_mode=["single-row", "single-cell"])
+    # A click on a cell selects the cell; the checkbox at the row's left edge
+    # selects the row. Either one opens the description.
+    rows = picked.selection.rows or [cell[0] for cell in picked.selection.cells]
+    if rows:
+        show_description(run.checks[rows[0]])
+    else:
+        st.caption("Click a check to see what it looks for.")
 
     if run.failed:
         st.error("A check failed, so no figures are shown for "

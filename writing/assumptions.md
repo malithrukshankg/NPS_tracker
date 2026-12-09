@@ -165,6 +165,14 @@ question I would have asked in the real job.
     statistics are turned off in `.streamlit/config.toml`, because an
     internal tool on a client server shouldn't send telemetry anywhere.
 
+22. **Check descriptions open on click, not on hover.** Clicking a row in the
+    app's checks table shows what that check looks for, why it matters, and
+    its scope (whole file, report months, or selected month). Streamlit's
+    table can't show a tooltip on a row, so it's click. The descriptions sit
+    in `src/checks/descriptions.py`, next to the checks, and a test fails if a
+    check has none. The scope line is there because most checks read the
+    whole file, so the checks table looks the same whatever month is picked.
+
 ## Open — needs an account-team decision
 
 4. **Kestrel rebrand.** Reporting Kestrel as one continuous series through the

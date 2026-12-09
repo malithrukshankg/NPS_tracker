@@ -22,6 +22,7 @@ Where each check lives:
                    C18 arithmetic (runs on the calculated report: check_report)
     history.py     C19 history_moved, and the snapshots it compares
     runner.py      check_data (the order they run in), has_failures, format_log
+    descriptions.py  what each check looks for, why, and its scope (for the app)
 
 Callers use the names re-exported here: `import checks; checks.check_data(...)`.
 """
@@ -40,6 +41,7 @@ from .coverage import (
     check_month_coverage,
     check_month_sizes,
 )
+from .descriptions import CheckDescription, describe
 from .duplicates import check_conflicting_ids, check_exact_duplicates
 from .history import (check_history_moved, delivery_month, fingerprint_months, load_baseline,
                       write_snapshot)
@@ -50,7 +52,7 @@ from .weights import check_extreme_weights, check_weight_totals, check_weights_v
 
 __all__ = [
     "CheckResult", "Severity", "WINDOW_BACK", "report_window",
-    "check_data", "format_log", "has_failures",
+    "check_data", "format_log", "has_failures", "CheckDescription", "describe",
     "check_required_variables", "check_report_month_present",
     "check_exact_duplicates", "check_conflicting_ids",
     "check_unmapped_bank_codes", "check_label_drift",

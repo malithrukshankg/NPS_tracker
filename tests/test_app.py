@@ -48,6 +48,13 @@ def test_app_shows_failures_in_place_of_figures(tmp_path, monkeypatch):
     assert "C15 brand_presence" in errors and "C16 trend_pool_complete" in errors
 
 
+def test_every_check_has_a_description():
+    import checks
+    run = pipeline.run_month(202610)
+    missing = [r.check_id for r in run.checks if checks.describe(r.check_id) is None]
+    assert not missing
+
+
 def test_september_still_viewable(tmp_path):
     at = run_app()
     at.selectbox[0].set_value(202609).run()
