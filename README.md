@@ -33,29 +33,59 @@ without running anything. See [What to look at](#what-to-look-at).
 
 ### 2. Create an environment and install
 
-Windows:
+Open a terminal in the repo folder, then follow the block for your terminal.
+Only the activate command differs between them.
+
+**Windows: PowerShell** (the prompt looks like `PS C:\...>`)
 
 ```powershell
 py -3 -m venv .venv
-.venv\Scripts\Activate.ps1      # PowerShell
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-The activate command depends on the terminal. In Command Prompt use
-`.venv\Scripts\activate.bat`; in Git Bash use `source .venv/Scripts/activate`.
-Running `Activate.ps1` from Command Prompt opens it in Notepad instead of
-running it. Once activated, the prompt starts with `(.venv)`.
+If PowerShell says running scripts is disabled, run this once, then activate
+again:
 
-macOS / Linux:
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+**Windows: Command Prompt** (the prompt looks like `C:\...>`)
+
+```bat
+py -3 -m venv .venv
+.venv\Scripts\activate.bat
+pip install -r requirements.txt
+```
+
+Don't use `Activate.ps1` in Command Prompt: it opens the script in Notepad
+instead of running it.
+
+**macOS / Linux / Git Bash**
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate          # Git Bash on Windows: source .venv/Scripts/activate
 pip install -r requirements.txt
 ```
 
+Once activated, the prompt starts with `(.venv)`. In a new terminal window,
+run only the activate line again; there's no need to reinstall.
+
 `requirements.txt` holds `pyreadstat`, `pandas`, `openpyxl`, `streamlit`,
 `PyYAML` and `pytest`.
+
+**Every command after this is the same in PowerShell, Command Prompt and
+macOS/Linux**, as long as the environment is activated and you're in the repo
+folder. Paths are written with `/`, which works in all of them.
+
+Without activating, you can call the environment's programs directly:
+
+| PowerShell or Command Prompt | macOS / Linux |
+|---|---|
+| `.venv\Scripts\python.exe src/build_report.py` | `.venv/bin/python src/build_report.py` |
+| `.venv\Scripts\streamlit.exe run src/app.py` | `.venv/bin/streamlit run src/app.py` |
 
 ### 3. Add the supplied files
 
@@ -81,7 +111,7 @@ inputs/
 
 ### 4. Check it works
 
-```powershell
+```
 python -m pytest
 ```
 
@@ -90,7 +120,7 @@ need the real data are skipped instead of failing.
 
 ## Build the workbook
 
-```powershell
+```
 python src/build_report.py                   # latest month in the file (October 2026)
 python src/build_report.py --month 2026-09   # any month in the file, as YYYY-MM
 ```
@@ -111,6 +141,14 @@ It stops with an exit code when something is wrong:
 | 1 | A check failed. No workbook is written, and any old one for that month is deleted. |
 | 2 | An input file is missing or the config is invalid. |
 
+To see the exit code of the last run:
+
+| Terminal | Command |
+|---|---|
+| PowerShell | `$LASTEXITCODE` |
+| Command Prompt | `echo %ERRORLEVEL%` |
+| macOS / Linux / Git Bash | `echo $?` |
+
 Options:
 
 | Option | Default |
@@ -130,7 +168,7 @@ and, for a FIXED, WARN or FAIL, what to do.
 
 ## Run the app
 
-```powershell
+```
 streamlit run src/app.py
 ```
 
@@ -148,7 +186,7 @@ disagree. It only reads; it never writes a workbook, log or history file.
 
 ## Run the tests
 
-```powershell
+```
 python -m pytest
 ```
 
@@ -162,7 +200,7 @@ This answers the account manager's question "can I trust what we sent in
 September?" It rebuilds September from the October delivery, then compares
 it with the workbook the client received, cell by cell.
 
-```powershell
+```
 python src/build_report.py --month 2026-09 --out output/sep_rebuild
 python src/diff_workbook.py "inputs/Corvale NPS Tracker - Sep 2026 (sent to client).xlsx" "output/sep_rebuild/Corvale NPS Tracker - Sep 2026.xlsx" --out output/sep_2026_diff.txt
 ```
@@ -185,7 +223,7 @@ warning until the account team confirms. Then delete that line and rebuild.
 To see the failure again, build with Kestrel as `codes: [4]` and no
 `provisional:` block, using a copy of the config:
 
-```powershell
+```
 python src/build_report.py --config path/to/your_copy.yml --out output/try
 ```
 
