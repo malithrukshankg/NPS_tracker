@@ -32,6 +32,16 @@ question I would have asked in the real job.
    *Would ask Fieldline:* can a blank (system-missing) ever appear at Q2/Q3,
    and what would it mean?
 
+7. **`bank_codes.yml` is checked when loaded, and a bad edit stops the run.**
+   It must list exactly five brands (the template has five brand rows,
+   A5:A9). No code can belong to two rows or to a row and `other_codes`,
+   since that would count the same people twice. Codes must be whole
+   numbers. The file is edited by hand to record the Kestrel decision, so
+   it is checked like any other input. An optional `provisional:` note on a
+   brand marks a mapping that is still waiting for sign-off.
+   *Would ask:* will the brand set ever change (a sixth competitor added, or
+   one dropped)? If so, the template layout has to change too.
+
 ## Open — needs an account-team decision
 
 4. **Kestrel rebrand.** Reporting Kestrel as one continuous series through the

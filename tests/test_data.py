@@ -6,6 +6,8 @@ import data
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
+CONFIG = ROOT / "config" / "bank_codes.yml"
+DICTIONARY = ROOT / "inputs" / "data_dictionary.csv"
 
 
 @pytest.fixture(scope="module")
@@ -54,3 +56,57 @@ def test_parse_month(text):
 def test_parse_month_rejects(text):
     with pytest.raises(ValueError):
         data.parse_month(text)
+
+
+# --- config and dictionary ---------------------------------------------------
+
+def test_bank_config_loads_five_brands_in_report_order():
+    config = data.load_bank_config(CONFIG)
+    assert [b.name for b in config.brands] == [
+        "Corvale Bank", "Northgate Bank", "Harbourline",
+        "Kestrel Mutual", "Copperfield Bank",
+    ]
+    assert config.known_codes() == {1, 2, 3, 4, 5, 97}
+    assert all(b.provisional is None for b in config.brands)
+
+
+def _write_config(tmp_path, text):
+    path = tmp_path / "bank_codes.yml"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+_FIVE = "".join(f"  - name: B{i}\n    codes: [{i}]\n" for i in range(1, 6))
+
+
+def test_bank_config_reads_provisional_note(tmp_path):
+    text = _FIVE.replace("codes: [4]", "codes: [4, 14]\n    provisional: pending sign-off")
+    config = data.load_bank_config(_write_config(tmp_path, "brands:\n" + text))
+    assert config.brands[3].codes == (4, 14)
+    assert config.brands[3].provisional == "pending sign-off"
+    assert config.other_codes == ()
+
+
+@pytest.mark.parametrize("text, message", [
+    ("brands:\n" + _FIVE.replace("  - name: B5\n    codes: [5]\n", ""), "expected 5 brands"),
+    ("brands:\n" + _FIVE.replace("codes: [5]", "codes: [4]"), "code 4 is listed under both"),
+    ("brands:\n" + _FIVE + "other_codes: [1]\n", "code 1 is listed under both"),
+    ("brands:\n" + _FIVE.replace("codes: [5]", "codes: []"), "non-empty list"),
+    ("brands:\n" + _FIVE.replace("codes: [5]", "codes: [five]"), "whole numbers"),
+])
+def test_bank_config_rejects_bad_config(tmp_path, text, message):
+    with pytest.raises(ValueError, match=message):
+        data.load_bank_config(_write_config(tmp_path, text))
+
+
+def test_dictionary_loads():
+    if not DICTIONARY.exists():
+        pytest.skip("inputs/ is gitignored")
+    d = data.load_dictionary(DICTIONARY)
+    assert d.variable_labels["main_bank"] == "Q1. Which is your main bank?"
+    assert set(d.codes["main_bank"]) == {1, 2, 3, 4, 5, 97}
+    assert 14 not in d.codes["main_bank"]  # the unannounced Kestrel code
+    assert d.codes["main_bank"][4] == "Kestrel Mutual"
+    assert set(d.codes["nps_rec"]) == set(range(11)) | {99}
+    assert d.codes["nps_rec"][99] == "Don't know"
+    assert "weight" in d.variable_labels and "weight" not in d.codes
