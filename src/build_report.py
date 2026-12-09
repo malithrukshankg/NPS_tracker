@@ -3,26 +3,28 @@
     python src/build_report.py                  # latest month in the file
     python src/build_report.py --month 2026-10
 
-Thin by design: every figure comes from calculations.compute_report; this
-file only places the printed values into the template's cells.
+Thin by design: checks and figures come from pipeline.run_month; this file
+writes the check log and places the printed values into the template's cells.
 
-Exit codes: 0 built, 1 data problem (nothing written), 2 missing input file.
+Exit codes: 0 built, 1 a check failed (no workbook written), 2 missing input file.
 """
 from __future__ import annotations
 
 import argparse
 import sys
+from datetime import datetime
 from pathlib import Path
 
 import openpyxl
 
 import calculations
+import checks
 import data
+import pipeline
 from data import Month
 
-ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_DATA_DIR = ROOT / "data"
-DEFAULT_CONFIG = ROOT / "config" / "bank_codes.yml"
+ROOT = pipeline.ROOT
+DEFAULT_CONFIG = pipeline.DEFAULT_CONFIG
 DEFAULT_TEMPLATE = ROOT / "inputs" / "Corvale NPS Tracker - TEMPLATE.xlsx"
 DEFAULT_OUT = ROOT / "output"
 
@@ -71,27 +73,30 @@ def write_workbook(report: calculations.Report, template: Path, out_path: Path) 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     try:
-        data_path = args.data or data.find_data_file(DEFAULT_DATA_DIR)
-        for path in (data_path, args.config, args.template):
-            if not Path(path).exists():
-                raise FileNotFoundError(f"Not found: {path}")
-        df, _meta = data.load_sav(data_path)
-        config = data.load_bank_config(args.config)
+        if not args.template.exists():
+            raise FileNotFoundError(f"Not found: {args.template}")
+        run = pipeline.run_month(args.month, args.data, config_path=args.config)
     except (FileNotFoundError, ValueError) as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 2
 
-    months = data.available_months(df)
-    month = args.month or months[-1]
-    # Placeholder until the checks arrive (step 6, C02).
-    if month not in months:
-        print(f"ERROR: no interviews for {data.month_long(month)} in {data_path.name}.",
+    args.out.mkdir(parents=True, exist_ok=True)
+    log = checks.format_log(run.checks, month=run.month, data_file=run.data_file,
+                            run_at=datetime.now())
+    log_path = args.out / f"checks_{run.month}.txt"
+    log_path.write_text(log, encoding="utf-8")
+    print(log)
+    print(f"Check log: {log_path}")
+
+    workbook = args.out / output_name(run.month)
+    if run.failed:
+        # Never leave an earlier, unchecked workbook for this month lying around.
+        workbook.unlink(missing_ok=True)
+        print("ERROR: a check failed, so no workbook was written. See the log above.",
               file=sys.stderr)
         return 1
 
-    report = calculations.compute_report(df, config, month)
-    out = write_workbook(report, args.template, args.out / output_name(month))
-    print(f"Wrote {out}")
+    print(f"Wrote {write_workbook(run.report, args.template, workbook)}")
     return 0
 
 

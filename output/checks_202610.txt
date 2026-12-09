@@ -1,0 +1,18 @@
+Checks for October 2026
+Data file: Corvale Consumer Pulse Oct26.sav
+Run at:    2026-12-09 16:25
+Summary:   3 PASS, 1 FIXED, 0 WARN, 0 FAIL
+Outcome:   OK TO BUILD.
+
+[PASS] C01 required_variables
+    All 15 expected variables are present.
+
+[PASS] C02 report_month_present
+    490 interviews for October 2026.
+
+[FIXED] C03 exact_duplicates
+    40 interviews appeared twice as identical copies (October 2026, interview dates 14 Oct 2026 to 15 Oct 2026). The second copy of each was removed before any figure was calculated. By main bank: Corvale Bank 16, Northgate Bank 10, Harbourline 4, Copperfield Bank 6, other or unlisted codes 4.
+    What to do: Nothing needed to build. Tell Fieldline, and mention it in the technical note.
+
+[PASS] C04 conflicting_ids
+    Every respondent ID appears once.

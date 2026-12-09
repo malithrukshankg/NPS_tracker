@@ -71,6 +71,18 @@ question I would have asked in the real job.
     and footer can't drift from it. Row labels in A5:A10 are written from
     `bank_codes.yml`, so a renamed row needs no code change.
 
+12. **Check scope.** A problem inside the months the report reads (the
+    report month and the 14 before it, which the 13 trend periods need) is a
+    FAIL. The same problem only in older months is a WARN. So September can
+    still be rebuilt while October's Kestrel question is open.
+
+13. **Duplicates.** Rows identical in every column are dropped automatically
+    (first copy kept) and reported as FIXED, never silently. A `resp_id`
+    that repeats with *different* answers fails the build, because there is
+    no safe way to choose. Both checks run over the whole file.
+    *Would ask Fieldline:* confirm the 40 October repeats are the re-sent
+    14–15 Oct upload and not real re-interviews.
+
 ## Open — needs an account-team decision
 
 4. **Kestrel rebrand.** Reporting Kestrel as one continuous series through the
