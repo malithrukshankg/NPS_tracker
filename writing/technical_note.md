@@ -1,17 +1,35 @@
 # Corvale Brand NPS Tracker, October 2026: technical note
 
-Three separate problems. Two of them explain the figures Sam queried; the
-third was already in the reports sent to the client.
+We found three problems.
 
-| Corvale | Old method | Correct (per spec) |
+Two of them, together, caused the fall Sam asked about. The third is why the
+Kestrel row was empty. One of the three — how "don't know" answers are
+counted — has been wrong in every report sent to the client so far, not just
+October's.
+
+### What Sam saw, and what is really there
+
+The table shows the same people, worked out two ways.
+
+- **Old method** — how the report has been built until now. A "don't know" was
+  counted as an unhappy customer, and October's repeated interviews were left
+  in.
+- **Correct** — the way `report_spec.md` says to do it. "Don't know" answers
+  are left out, and the repeated interviews are removed.
+
+| Corvale | Old method | Correct |
 |---|---|---|
 | September | 13.3 | 21.1 |
-| October | 4.8 (duplicates included) | 18.8 |
+| October | 4.8 | 18.8 |
 | Change | −8.5 | −2.3 |
 
-A fall of 2.3 points is normal movement: Corvale's monthly NPS has moved by up
-to 11.5 points between months on bases of 110 to 145. The smoother 3-month
-figure goes from 24.2 to 21.6.
+Sam saw a fall of 8.5 points. Almost all of that came from the two problems,
+not from Corvale. The real fall is 2.3 points.
+
+A fall that small does not mean anything. Over the past year Corvale's score
+has moved by as much as 11.5 points from one month to the next, with 111 to
+145 people answering each month. One month on its own is always unsteady. That
+is what the 3-month figure is for, and it moves from 24.2 to 21.6.
 
 ---
 
