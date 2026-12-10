@@ -55,7 +55,8 @@ different ones.
 recalculated (21.1), not the published 13.3.
 
 **What I would do next.** Reissue September, once the account team decides.
-Earlier reports can be checked the same way with `src/diff_workbook.py` —
+Earlier reports can be checked the same way with
+[`src/diff_workbook.py`](../src/diff_workbook.py) —
 the error is systematic, so months before September are likely affected too,
 but only the September workbook is in the pack, so that is unproven.
 
@@ -159,13 +160,52 @@ that the app and the workbook agree.
 
 ## Other assumptions
 
-`writing/assumptions.md` holds the full list — 12 open questions, each with
-the assumption used meanwhile. The ones that affect figures: rounding is half
+[writing/assumptions.md](assumptions.md) holds the full list — 12 open
+questions, each with the assumption used meanwhile. The ones that affect figures: rounding is half
 away from zero and applied to the printed figure only; Trend cells suppress on
 the pooled base; the check thresholds are my judgement, not supplied.
 
-## Also next, with more time
+## What I would do next, with more time
 
-Ask Fieldline for the September `.sav`, so October's history is checked rather
-than taken on trust. Set the build to run unattended (see README). Show the
-Satisfied % base, which can differ from the NPS base.
+**For the client**
+
+- Reissue September once the account team decides, and work back through
+  earlier months as their workbooks become available
+  ([`src/diff_workbook.py`](../src/diff_workbook.py) checks each one in
+  minutes).
+- Show the Satisfied % base. It can differ from the NPS base, and today only
+  the NPS base is printed, so one figure in each row is built on a number the
+  client cannot see. It needs a template change, so it is the account team's
+  call.
+- Make the printed figures reconcile. NPS is calculated from unrounded
+  percentages, so a printed NPS can differ by 0.1 from printed Promoters minus
+  printed Detractors. More accurate, but a client checking the arithmetic
+  finds it off. I would compute from the rounded figures instead and record
+  the lost precision as the trade-off.
+
+**For the data**
+
+- Get the September delivery from Fieldline, so October's history is verified
+  rather than taken on trust. Until then
+  [C19](../docs/CHECKS.md#c19-history_moved) has no baseline.
+- Add a month-on-month movement check: flag any brand moving more than a set
+  number of points for a human to look at before the report goes out. That
+  would have raised Corvale's apparent 8.5-point fall automatically, rather
+  than relying on the account director to notice. Setting the threshold needs
+  the research team's view on normal volatility.
+- Report whether a change is statistically meaningful. On bases of 110 to 145
+  a swing of several points is often noise, and the report currently gives the
+  client no way to tell signal from sampling. Confidence intervals, or a
+  simple significance flag on the change column, would.
+
+**For the pipeline**
+
+- Set it up to run unattended each month, as described in the
+  [README](../README.md): scheduled run, archived delivery, and an email to
+  the reporting team whether it passes or fails.
+- Generate [docs/CHECKS.md](../docs/CHECKS.md) from
+  `src/checks/descriptions.py` rather than maintaining both. The same
+  single-source principle the figures already follow.
+- Parameterise the brand rows. The template has five fixed brand rows, so
+  adding a sixth competitor today means changing the template and the config
+  together. Worth doing before it is needed rather than during a wave.
