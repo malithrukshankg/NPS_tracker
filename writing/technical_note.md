@@ -1,35 +1,18 @@
 # Corvale Brand NPS Tracker, October 2026: technical note
 
-We found three problems.
+## Summary
 
-Two of them, together, caused the fall Sam asked about. The third is why the
-Kestrel row was empty. One of the three — how "don't know" answers are
-counted — has been wrong in every report sent to the client so far, not just
-October's.
+We found three problems. Two of them explain the fall Sam asked about. The
+third explains the empty Kestrel row.
 
-### What Sam saw, and what is really there
+| | Problem | What it affected | Where it stands |
+|---|---|---|---|
+| 1 | "Don't know" answers were counted as unhappy customers | Every report sent to the client, not just October. All NPS figures too low, and two brands shown falling when they rose. | Fixed. September should be reissued. |
+| 2 | 40 interviews were delivered twice | October only. Pushed Corvale's score down further. | Fixed automatically, and reported on every run. |
+| 3 | Kestrel's rebrand moved its customers to a new code | October only. Kestrel's row showed stars, and the trend sheet would have printed a wrong figure without warning. | The build stops until someone decides. Recorded provisionally. |
 
-The table shows the same people, worked out two ways.
-
-- **Old method** — how the report has been built until now. A "don't know" was
-  counted as an unhappy customer, and October's repeated interviews were left
-  in.
-- **Correct** — the way `report_spec.md` says to do it. "Don't know" answers
-  are left out, and the repeated interviews are removed.
-
-| Corvale | Old method | Correct |
-|---|---|---|
-| September | 13.3 | 21.1 |
-| October | 4.8 | 18.8 |
-| Change | −8.5 | −2.3 |
-
-Sam saw a fall of 8.5 points. Almost all of that came from the two problems,
-not from Corvale. The real fall is 2.3 points.
-
-A fall that small does not mean anything. Over the past year Corvale's score
-has moved by as much as 11.5 points from one month to the next, with 111 to
-145 people answering each month. One month on its own is always unsteady. That
-is what the 3-month figure is for, and it moves from 24.2 to 21.6.
+Problems 1 and 2 together turn Corvale's real figures of 21.1 in September and
+18.8 in October into the 13.3 and 4.8 Sam was looking at.
 
 ---
 
@@ -49,6 +32,19 @@ cells are too low, by 2.7 to 12.8 points. Satisfied % matches in all six rows,
 so the data and weights are sound and only Q2 was mishandled. Direction was
 reversed twice: Northgate was shown falling (−0.4) when it rose (+4.9), and
 Harbourline falling (−6.2) when it rose (+0.7).
+
+| Corvale | Old method | Correct |
+|---|---|---|
+| September | 13.3 | 21.1 |
+| October | 4.8 | 18.8 |
+| Change | −8.5 | −2.3 |
+
+The fall Sam asked about is 8.5 points. Almost all of it came from this
+problem and from the duplicates, not from Corvale. The real fall is 2.3
+points, which is too small to mean anything: over the past year Corvale's
+score has moved by as much as 11.5 points from one month to the next, with
+111 to 145 people answering each month. The 3-month figure, which exists to
+smooth that out, moves from 24.2 to 21.6.
 
 **What I changed.** Don't-knows are excluded from the base and from every NPS
 figure, in one shared calculation used by both the workbook and the app.
