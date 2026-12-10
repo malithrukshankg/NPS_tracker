@@ -89,12 +89,51 @@ Fieldline's notes record that Kestrel Mutual began trading as Kestrel Bank on
 1 October. The failing run is kept at
 `output/checks_202610_run1_before_kestrel_decision.txt`.
 
-**What I changed.** Three checks stop the build: [C05](../docs/CHECKS.md#c05-unmapped_bank_codes) (unknown code), [C15](../docs/CHECKS.md#c15-brand_presence) (a
-brand's customers disappear) and [C16](../docs/CHECKS.md#c16-trend_pool_complete) (a trend period missing one of its three
-months). [C16](../docs/CHECKS.md#c16-trend_pool_complete) is the important one — without it the Trend sheet would print
-−0.6 for Kestrel on a pooled base of 98, above the suppression threshold so no
-asterisk, built from August and September alone. A wrong figure that looks
-right is worse than a blank one.
+**What I changed — catching it.** Three checks stop the build, each reading a
+different signal, so loosening or breaking one would not let this through.
+
+- [C05](../docs/CHECKS.md#c05-unmapped_bank_codes) reads the codes: a value
+  appears that the brand list does not recognise.
+- [C15](../docs/CHECKS.md#c15-brand_presence) reads the counts: a brand with a
+  usable base last month has lost all of its respondents.
+- [C16](../docs/CHECKS.md#c16-trend_pool_complete) reads the trend pools: a
+  3-month period has respondents from only some of its three months.
+
+[C16](../docs/CHECKS.md#c16-trend_pool_complete) is the one that matters most,
+because it is the only one guarding a figure that would otherwise look
+perfectly normal. On the Summary sheet the problem is loud: Kestrel's base
+falls to zero, the suppression rule fires, and the row prints asterisks —
+which is exactly what Sam noticed. On the Trend sheet it would have been
+silent. The three months to October pool August (52), September (51) and
+October (0), giving a base of 98. That is far above the 30 threshold, so no
+asterisk appears, and the cell would have printed −0.6 — a two-month figure
+presented as a three-month one. A wrong number that looks right is worse than
+a blank, because nothing prompts anyone to ask about it.
+
+**What I changed — joining the two names.** Both codes now map to a single
+row in `config/bank_codes.yml`:
+
+```yaml
+- name: Kestrel Mutual
+  codes: [4, 14]
+```
+
+Everything follows from that one line. Respondents answering 4 (to September)
+and 14 (from October) are pooled into the same brand row, so the monthly
+series and the 3-month trend run unbroken across the rename — no gap, no
+second Kestrel row, and the twelve months of history stay comparable. The row
+keeps the label the spec gives it, "Kestrel Mutual", because renaming a
+client-facing row is the account team's call.
+
+The mapping file is validated when it loads, like any other input: it must
+list exactly five brands, matching the five brand rows in the template, and no
+code may appear in two rows or in both a row and `other_codes`, which would
+count the same people twice.
+
+Total market needed no change. It is defined as every respondent with a valid
+score whatever their code, so the 51 code-14 people were always inside it —
+which is why the market total moved far less than the Kestrel row did while
+the problem was live.
 
 **What I assumed.** Recorded provisionally as one continuous series, the
 decision I would recommend. [C20](../docs/CHECKS.md#c20-provisional_mapping) warns on every run until someone confirms it.
