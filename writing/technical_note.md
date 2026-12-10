@@ -70,8 +70,8 @@ The extra 40 are identical in every column and all were interviewed on 14 or
 total 489.7 instead of 450. Sixteen of the copies are Corvale customers.
 
 **What I changed.** Exact copies are removed automatically and always reported
-(C03). A respondent ID repeating with *different* answers cannot be resolved
-safely, so it stops the build instead (C04).
+([C03](../docs/CHECKS.md#c03-exact_duplicates)). A respondent ID repeating with *different* answers cannot be resolved
+safely, so it stops the build instead ([C04](../docs/CHECKS.md#c04-conflicting_ids)).
 
 **What I assumed.** That these are the re-sent upload rather than genuine
 re-interviews. Worth confirming with Fieldline.
@@ -89,15 +89,15 @@ Fieldline's notes record that Kestrel Mutual began trading as Kestrel Bank on
 1 October. The failing run is kept at
 `output/checks_202610_run1_before_kestrel_decision.txt`.
 
-**What I changed.** Three checks stop the build: C05 (unknown code), C15 (a
-brand's customers disappear) and C16 (a trend period missing one of its three
-months). C16 is the important one — without it the Trend sheet would print
+**What I changed.** Three checks stop the build: [C05](../docs/CHECKS.md#c05-unmapped_bank_codes) (unknown code), [C15](../docs/CHECKS.md#c15-brand_presence) (a
+brand's customers disappear) and [C16](../docs/CHECKS.md#c16-trend_pool_complete) (a trend period missing one of its three
+months). [C16](../docs/CHECKS.md#c16-trend_pool_complete) is the important one — without it the Trend sheet would print
 −0.6 for Kestrel on a pooled base of 98, above the suppression threshold so no
 asterisk, built from August and September alone. A wrong figure that looks
 right is worse than a blank one.
 
 **What I assumed.** Recorded provisionally as one continuous series, the
-decision I would recommend. C20 warns on every run until someone confirms it.
+decision I would recommend. [C20](../docs/CHECKS.md#c20-provisional_mapping) warns on every run until someone confirms it.
 On that basis Kestrel is base 44, NPS 7.8 in October. Whether to report the
 brand unbroken, and whether the row should be renamed, is the account team's
 call, not the code's.
@@ -110,11 +110,12 @@ call, not the code's.
 
 One command builds a month (`src/build_report.py --month YYYY-MM`); any failed
 check exits 1 and writes no workbook. Twenty checks run before any figure is
-calculated, each saying what is wrong and what to do about it. Every figure
+calculated, each saying what is wrong and what to do about it. All twenty are listed in
+[docs/CHECKS.md](../docs/CHECKS.md). Every figure
 comes from one place (`pipeline.run_month`), used by both the workbook and the
 Streamlit app, which shows failures in place of figures. Each successful build
 saves a fingerprint of every month, so the next delivery is warned if history
-changes (C19). 123 tests, including September's correct figures and a check
+changes ([C19](../docs/CHECKS.md#c19-history_moved)). 123 tests, including September's correct figures and a check
 that the app and the workbook agree.
 
 ## Other assumptions
