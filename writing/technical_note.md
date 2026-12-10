@@ -26,7 +26,7 @@ low, and this is not specific to October.
 **Evidence.** Calculating September the old way reproduces the published
 figures exactly — Corvale base 120, NPS 13.3 — which identifies the method
 beyond doubt. Per the spec it is base 111, NPS 21.1. Rebuilding September and
-diffing it against the file that was sent (`output/sep_2026_diff.txt`): 36 of
+diffing it against the file that was sent ([`output/sep_2026_diff.txt`](../output/sep_2026_diff.txt)): 36 of
 42 Summary cells differ, covering every Q2 column in every row; all 78 Trend
 cells are too low, by 2.7 to 12.8 points. Satisfied % matches in all six rows,
 so the data and weights are sound and only Q2 was mishandled. Direction was
@@ -88,7 +88,7 @@ October, which is why the row suppressed to asterisks.
 **Evidence.** Code 14 holds 49 respondents once duplicates are removed.
 Fieldline's notes record that Kestrel Mutual began trading as Kestrel Bank on
 1 October. The failing run is kept at
-`output/checks_202610_run1_before_kestrel_decision.txt`.
+[`output/checks_202610_run1_before_kestrel_decision.txt`](../output/checks_202610_run1_before_kestrel_decision.txt).
 
 **What I changed — catching it.** Three checks stop the build, each reading a
 different signal, so loosening or breaking one would not let this through.
